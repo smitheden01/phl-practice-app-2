@@ -1,135 +1,114 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
 import './App.css'
 
-function App() {
-  const [count, setCount] = useState(0)
+const font = "font-['Instrument_Sans']"
 
+function MetricCard({ title, value, unit, detail, progress, footer }) {
   return (
-    <>
-        <div class="w-[1728px] h-[1117px] relative bg-blue-200 overflow-hidden">
-            <div class="w-[1353px] h-20 left-[188px] top-[69px] absolute bg-sky-500"></div>
-            <div class="w-[1339.32px] left-[188.85px] top-[77px] absolute text-center justify-start text-white text-5xl font-bold font-['Instrument_Sans']">Ode to Joy</div>
-            <div class="left-[62px] top-[356px] absolute justify-start text-black text-4xl font-bold font-['Instrument_Sans']">Overall</div>
-            <div class="w-[1156px] h-64 left-[85px] top-[429px] absolute">
-                <div class="w-[1156px] h-64 left-0 top-0 absolute bg-white rounded-2xl"></div>
-                <div class="w-[1100px] h-56 left-[28px] top-[31px] absolute overflow-hidden">
-                    <div class="w-28 h-48 left-[430px] top-0 absolute bg-orange-100"></div>
-                    <div class="left-[438px] top-[6px] absolute justify-start text-amber-800 text-xs font-bold font-['Instrument_Sans']">Rushing · m. 106–110</div>
-                    <div class="w-[1060px] h-0 left-[40px] top-[40px] absolute bg-black outline outline-1 outline-offset-[-0.50px] outline-gray-100"></div>
-                    <div class="w-[1060px] h-0 left-[40px] top-[150px] absolute bg-black outline outline-1 outline-offset-[-0.50px] outline-gray-100"></div>
-                    <div class="w-[1060px] h-0 left-[40px] top-[95px] absolute bg-black outline outline-[1.50px] outline-offset-[-0.75px] outline-gray-400"></div>
-                    <div class="left-0 top-[32px] absolute justify-start text-gray-600 text-xs font-normal font-['Instrument_Sans']">135</div>
-                    <div class="left-0 top-[87px] absolute justify-start text-gray-600 text-xs font-normal font-['Instrument_Sans']">120</div>
-                    <div class="left-0 top-[142px] absolute justify-start text-gray-600 text-xs font-normal font-['Instrument_Sans']">105</div>
-                    <div class="w-[1060px] h-16 left-[40px] top-[50px] absolute outline outline-[2.50px] outline-offset-[-1.25px] outline-blue-700"></div>
-                    <div class="left-[40px] top-[200px] absolute justify-start text-gray-600 text-xs font-normal font-['Instrument_Sans']">m. 1</div>
-                    <div class="left-[300px] top-[200px] absolute justify-start text-gray-600 text-xs font-normal font-['Instrument_Sans']">m. 68</div>
-                    <div class="left-[570px] top-[200px] absolute justify-start text-gray-600 text-xs font-normal font-['Instrument_Sans']">m. 138</div>
-                    <div class="left-[840px] top-[200px] absolute justify-start text-gray-600 text-xs font-normal font-['Instrument_Sans']">m. 208</div>
-                    <div class="left-[1062px] top-[200px] absolute text-right justify-start text-gray-600 text-xs font-normal font-['Instrument_Sans']">m. 264</div>
-                </div>
-                <div class="left-[28px] top-[9px] absolute justify-start text-black text-lg font-bold font-['Instrument_Sans']">Tempo Across the Piece</div>
-            </div>
-            <div class="size- left-[1304px] top-[638px] absolute inline-flex justify-start items-center gap-4">
-                <div class="size- flex justify-start items-center gap-9">
-                    <div class="w-80 h-36 px-2.5 py-1.5 relative inline-flex flex-col justify-start items-start gap-1.5">
-                        <div class="w-80 h-36 left-0 top-0 absolute bg-white rounded-2xl"></div>
-                        <div class="justify-start text-black text-xs font-normal font-['Instrument_Sans']">Active playing</div>
-                        <div class="size- inline-flex justify-center items-center gap-40">
-                            <div class="size- flex justify-center items-center gap-1.5">
-                                <div class="justify-start text-black text-4xl font-bold font-['Instrument_Sans']">38</div>
-                                <div class="justify-start text-black text-xs font-normal font-['Instrument_Sans']">min</div>
-                            </div>
-                            <div class="justify-start text-black text-xs font-normal font-['Instrument_Sans']">of 52 min total</div>
-                        </div>
-                        <div class="w-80 h-2 relative">
-                            <div class="w-80 h-2 left-0 top-0 absolute bg-zinc-300 rounded-[10px]"></div>
-                            <div class="w-48 h-2 left-0 top-0 absolute bg-blue-900 rounded-[10px]"></div>
-                        </div>
-                        <div class="size- inline-flex justify-start items-start gap-32">
-                            <div class="justify-start text-black text-xs font-normal font-['Instrument_Sans']">3 run throughs</div>
-                            <div class="justify-start text-black text-xs font-normal font-['Instrument_Sans']">21 passage repeats</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="w-80 h-36 px-2.5 py-1.5 left-[1304px] top-[432px] absolute inline-flex flex-col justify-start items-start gap-1.5">
-                <div class="w-80 h-36 left-0 top-0 absolute bg-white rounded-2xl"></div>
-                <div class="justify-start text-black text-xs font-normal font-['Instrument_Sans']">Note accuracy</div>
-                <div class="size- inline-flex justify-center items-center gap-20">
-                    <div class="size- flex justify-center items-center gap-1.5">
-                        <div class="justify-start text-black text-4xl font-bold font-['Instrument_Sans']">91.4</div>
-                        <div class="justify-start text-black text-xs font-normal font-['Instrument_Sans']">%</div>
-                    </div>
-                    <div class="justify-start text-black text-xs font-normal font-['Instrument_Sans']">^ 2.1 vs last/^7.8 vs baseline</div>
-                </div>
-                <div class="w-80 h-2 relative">
-                    <div class="w-80 h-2 left-0 top-0 absolute bg-zinc-300 rounded-[10px]"></div>
-                    <div class="w-48 h-2 left-0 top-0 absolute bg-blue-900 rounded-[10px]"></div>
-                </div>
-                <div class="size- inline-flex justify-start items-start gap-5">
-                    <div class="justify-start text-black text-xs font-normal font-['Instrument_Sans']">3.1% wrong</div>
-                    <div class="justify-start text-black text-xs font-normal font-['Instrument_Sans']">4.2% missed</div>
-                </div>
-            </div>
-            <div class="w-96 p-2.5 left-[1291px] top-[833px] absolute inline-flex justify-start items-start gap-2.5">
-                <div class="flex-1 h-36 px-2.5 py-1.5 relative inline-flex flex-col justify-start items-start gap-1.5">
-                    <div class="w-80 h-36 left-0 top-0 absolute bg-white rounded-2xl"></div>
-                    <div class="justify-start text-black text-xs font-normal font-['Instrument_Sans']">Tempo stability</div>
-                    <div class="size- inline-flex justify-center items-center gap-40">
-                        <div class="size- flex justify-center items-center gap-1.5">
-                            <div class="justify-start text-black text-4xl font-bold font-['Instrument_Sans']">84</div>
-                            <div class="justify-start text-black text-xs font-normal font-['Instrument_Sans']">/100</div>
-                        </div>
-                        <div class="justify-start text-black text-xs font-normal font-['Instrument_Sans']">^11 vs baseline</div>
-                    </div>
-                    <div class="size- inline-flex justify-start items-start gap-32">
-                        <div class="justify-start text-black text-xs font-normal font-['Instrument_Sans']">Rushing, Up to 131 bpm</div>
-                    </div>
-                </div>
-            </div>
-            <img class="w-[531.99px] h-36 left-[72px] top-[185px] absolute" src="https://placehold.co/532x143" />
-            <img class="w-[533px] h-36 left-[596px] top-[186px] absolute" src="https://placehold.co/533x139" />
-            <img class="w-[529px] h-36 left-[1124px] top-[185px] absolute" src="https://placehold.co/529x140" />
-            <div class="w-32 h-28 left-[999px] top-[201px] absolute bg-red-600/25"></div>
-            <div class="w-[728px] h-64 left-[543px] top-[739px] absolute bg-violet-950 rounded-2xl"></div>
-            <div class="w-64 left-[559px] top-[760.50px] absolute justify-start text-white text-lg font-bold font-['Instrument_Sans']">Compared to Last Practice...</div>
-            <div class="w-96 h-40 left-[556px] top-[795.50px] absolute overflow-hidden">
-                <div class="w-96 h-0 left-[13.56px] top-[30px] absolute bg-black outline outline-1 outline-offset-[-0.50px] outline-gray-100"></div>
-                <div class="w-96 h-0 left-[13.56px] top-[112.50px] absolute bg-black outline outline-1 outline-offset-[-0.50px] outline-gray-100"></div>
-                <div class="w-96 h-0 left-[13.56px] top-[71.25px] absolute bg-black outline outline-[1.50px] outline-offset-[-0.75px] outline-gray-400"></div>
-                <div class="w-1.5 h-8 left-0 top-[24px] absolute justify-start text-gray-600 text-xs font-normal font-['Instrument_Sans']">135</div>
-                <div class="w-1.5 h-8 left-0 top-[65.25px] absolute justify-start text-gray-600 text-xs font-normal font-['Instrument_Sans']">120</div>
-                <div class="w-1.5 h-8 left-0 top-[106.50px] absolute justify-start text-gray-600 text-xs font-normal font-['Instrument_Sans']">105</div>
-                <div class="w-96 h-12 left-[13.56px] top-[37.50px] absolute outline outline-[2.50px] outline-offset-[-1.25px] outline-blue-700"></div>
-                <div class="w-96 h-7 left-[14px] top-[64px] absolute outline outline-[2.50px] outline-offset-[-1.25px] outline-white"></div>
-                <div class="w-2 h-8 left-[13.56px] top-[150px] absolute justify-start text-gray-600 text-xs font-normal font-['Instrument_Sans']">m. 1</div>
-                <div class="w-2.5 h-8 left-[101.73px] top-[150px] absolute justify-start text-gray-600 text-xs font-normal font-['Instrument_Sans']">m. 68</div>
-                <div class="w-3 h-8 left-[193.28px] top-[150px] absolute justify-start text-gray-600 text-xs font-normal font-['Instrument_Sans']">m. 138</div>
-                <div class="w-3 h-8 left-[284.84px] top-[150px] absolute justify-start text-gray-600 text-xs font-normal font-['Instrument_Sans']">m. 208</div>
-                <div class="w-3 h-8 left-[360.11px] top-[150px] absolute text-right justify-start text-gray-600 text-xs font-normal font-['Instrument_Sans']">m. 264</div>
-                <div class="w-32 h-8 left-[21px] top-[5px] absolute justify-start text-blue-700 text-lg font-normal font-['Instrument_Sans']">Last Session</div>
-                <div class="w-36 h-7 left-[208px] top-[7px] absolute justify-start text-white text-lg font-normal font-['Instrument_Sans']">This Session</div>
-            </div>
-            <div class="w-72 left-[955px] top-[778.50px] absolute justify-start"><span class="text-white text-lg font-bold font-['Instrument_Sans']">TEMPO:<br/></span><span class="text-white text-2xl font-bold font-['Instrument_Sans']">10%</span><span class="text-white text-lg font-bold font-['Instrument_Sans']"> improvement<br/></span><span class="text-white text-lg font-normal font-['Instrument_Sans']">More, steady and spread over time<br/><br/></span><span class="text-white text-lg font-bold font-['Instrument_Sans']">PITCH ACCURACY:  </span><span class="text-white text-2xl font-bold font-['Instrument_Sans']">20%</span><span class="text-white text-lg font-bold font-['Instrument_Sans']"> improvement<br/></span><span class="text-white text-lg font-normal font-['Instrument_Sans']">Measures 10-14<br/></span><span class="text-blue-700 text-lg font-normal font-['Instrument_Sans']"><br/></span></div>
-            <div class="w-96 h-64 left-[94px] top-[745px] absolute bg-white rounded-2xl"></div>
-            <div class="w-48 left-[110px] top-[767px] absolute justify-start text-black text-lg font-bold font-['Instrument_Sans']">Top Problem Areas</div>
-            <div class="size-9 left-[112px] top-[808px] absolute">
-                <div class="size-9 left-0 top-0 absolute bg-violet-950 rounded-[5px]"></div>
-                <div class="size-5 left-[9px] top-[9px] absolute text-center justify-center text-white text-lg font-bold font-['Instrument_Sans']">1</div>
-            </div>
-            <div class="size-9 left-[112px] top-[869px] absolute">
-                <div class="size-9 left-0 top-0 absolute bg-violet-950 rounded-[5px]"></div>
-                <div class="size-5 left-[9px] top-[9px] absolute text-center justify-center text-white text-lg font-bold font-['Instrument_Sans']">2</div>
-            </div>
-            <div class="w-72 h-12 left-[163px] top-[803px] absolute justify-center"><span class="text-black text-lg font-bold font-['Instrument_Sans']">Tempo:   </span><span class="text-black text-2xl font-bold font-['Instrument_Sans']">Rushing<br/></span><span class="text-black text-base font-normal font-['Instrument_Sans']">Measures 106-110</span></div>
-            <div class="w-72 h-12 left-[163px] top-[864px] absolute justify-center"><span class="text-black text-lg font-bold font-['Instrument_Sans']">Tempo:   </span><span class="text-black text-2xl font-bold font-['Instrument_Sans']">Rushing<br/></span><span class="text-black text-base font-normal font-['Instrument_Sans']">Measures 106-110</span></div>
-            <div class="size-28 left-[476px] top-[174px] absolute border"></div>
+    <section className="min-w-0 rounded-2xl bg-white p-[5%] shadow-sm lg:min-h-0">
+      <p className="text-[clamp(0.75rem,0.85vw,1rem)]">{title}</p>
+      <div className="mt-[4%] flex flex-wrap items-end justify-between gap-[3%]">
+        <div className="flex items-baseline gap-[0.3em]">
+          <strong className="text-[clamp(1.8rem,2.6vw,3rem)] leading-none">{value}</strong>
+          <span className="text-[clamp(0.75rem,0.85vw,1rem)]">{unit}</span>
         </div>
-    </>
+        <span className="text-[clamp(0.7rem,0.75vw,0.95rem)]">{detail}</span>
+      </div>
+      {progress != null && (
+        <div className="mt-[6%] h-[0.5rem] w-full overflow-hidden rounded-full bg-zinc-300">
+          <div className="h-full rounded-full bg-blue-900" style={{ width: `${progress}%` }} />
+        </div>
+      )}
+      <div className="mt-[5%] flex flex-wrap justify-between gap-[3%] text-[clamp(0.7rem,0.75vw,0.95rem)]">
+        {footer.map((item, i) => <span key={i}>{item}</span>)}
+      </div>
+    </section>
+  )
+}
+
+function TempoChart({ comparison = false }) {
+  return (
+    <div className="relative w-full min-w-0">
+      <svg viewBox="0 0 1000 190" className="h-auto w-full overflow-visible" role="img" aria-label={comparison ? 'Tempo comparison chart' : 'Tempo across the piece'}>
+        <rect x="390" y="5" width="110" height="145" fill="#ffedd5" opacity={comparison ? 0 : 1} />
+        {[35, 80, 125].map((y, i) => (
+          <g key={y}>
+            <line x1="55" y1={y} x2="980" y2={y} stroke={i === 1 ? '#9ca3af' : '#e5e7eb'} strokeWidth="1.5" />
+            <text x="5" y={y + 5} fontSize="17" fill="#4b5563">{[135, 120, 105][i]}</text>
+          </g>
+        ))}
+        <polyline points="55,85 150,80 250,90 350,75 445,45 520,70 650,78 760,60 870,82 980,75" fill="none" stroke="#1d4ed8" strokeWidth="4" strokeLinejoin="round" />
+        {comparison && <polyline points="55,110 150,98 250,100 350,94 445,90 520,98 650,85 760,93 870,90 980,80" fill="none" stroke="#ffffff" strokeWidth="4" />}
+        {['m. 1', 'm. 68', 'm. 138', 'm. 208', 'm. 264'].map((label, i) => (
+          <text key={label} x={55 + i * (925 / 4)} y="178" textAnchor={i === 0 ? 'start' : i === 4 ? 'end' : 'middle'} fontSize="17" fill={comparison ? '#ffffff' : '#4b5563'}>{label}</text>
+        ))}
+        {!comparison && <text x="400" y="24" fontSize="16" fontWeight="bold" fill="#92400e">Rushing · m. 106–110</text>}
+      </svg>
+    </div>
+  )
+}
+
+function App() {
+  return (
+    <main className={`${font} min-h-dvh w-full bg-blue-200 px-[3vw] py-[2vh] text-black lg:h-dvh lg:overflow-hidden`}>
+      <div className="mx-auto flex w-full max-w-none flex-col lg:h-full">
+        <header className="rounded-lg bg-sky-500 px-[3%] py-[1.5%] text-center text-[clamp(1.8rem,3vw,3.5rem)] font-bold text-white">
+          Ode to Joy
+        </header>
+
+        <div className="mt-[2vh] grid grid-cols-1 gap-[2%] sm:grid-cols-3 lg:h-[15%] lg:shrink-0">
+          {[1, 2, 3].map((item) => (
+            <div key={item} className="aspect-[3.7/1] lg:aspect-auto min-w-0 overflow-hidden rounded-lg bg-white/60">
+              <img className="h-full w-full object-cover" src={`https://placehold.co/533x143?text=Visualization+${item}`} alt={`Visualization ${item}`} />
+            </div>
+          ))}
+        </div>
+
+        <h2 className="mb-[1vh] mt-[2vh] text-[clamp(1.5rem,2.2vw,2.8rem)] font-bold">Overall</h2>
+
+        <div className="grid min-h-0 grid-cols-1 items-start gap-[2vw] lg:flex-1 lg:grid-cols-[minmax(0,3.3fr)_minmax(0,1fr)]">
+          <div className="flex min-h-0 min-w-0 flex-col gap-[2vh] lg:h-full">
+            <section className="rounded-2xl bg-white p-[2%] lg:flex-[1.05] lg:min-h-0">
+              <h3 className="mb-[2%] text-[clamp(1rem,1.3vw,1.6rem)] font-bold">Tempo Across the Piece</h3>
+              <TempoChart />
+            </section>
+            <div className="grid min-h-0 grid-cols-1 gap-[2%] md:grid-cols-[minmax(0,1fr)_minmax(0,1.9fr)] lg:flex-1">
+              <section className="rounded-2xl bg-white p-[5%]">
+                <h3 className="mb-[6%] text-[clamp(1rem,1.3vw,1.6rem)] font-bold">Top Problem Areas</h3>
+                {[1, 2].map((num) => (
+                  <div key={num} className="mb-[6%] flex items-center gap-[5%]">
+                    <span className="flex aspect-square w-[12%] shrink-0 items-center justify-center rounded-md bg-violet-950 text-[clamp(0.9rem,1.2vw,1.4rem)] font-bold text-white">{num}</span>
+                    <div className="min-w-0 text-[clamp(0.8rem,1vw,1.2rem)]">
+                      <p><strong>Tempo: <span className="text-[1.15em]">Rushing</span></strong></p>
+                      <p>Measures 106–110</p>
+                    </div>
+                  </div>
+                ))}
+              </section>
+              <section className="min-w-0 rounded-2xl bg-violet-950 p-[4%] text-white">
+                <h3 className="mb-[4%] text-[clamp(1rem,1.3vw,1.6rem)] font-bold">Compared to Last Practice...</h3>
+                <div className="grid grid-cols-1 items-start gap-[4%] sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+                  <div className="min-w-0">
+                    <div className="mb-[2%] flex justify-between gap-2 text-[clamp(0.8rem,1vw,1.2rem)]"><span className="text-blue-300">Last Session</span><span>This Session</span></div>
+                    <TempoChart comparison />
+                  </div>
+                  <div className="text-[clamp(0.8rem,1vw,1.2rem)]">
+                    <p className="font-bold">TEMPO: <span className="text-[1.35em]">10%</span> improvement</p>
+                    <p className="mb-[8%]">More steady and spread over time</p>
+                    <p className="font-bold">PITCH ACCURACY: <span className="text-[1.35em]">20%</span> improvement</p>
+                    <p>Measures 10–14</p>
+                  </div>
+                </div>
+              </section>
+            </div>
+          </div>
+          <aside className="grid min-h-0 min-w-0 grid-cols-1 gap-[2vh] sm:grid-cols-3 lg:h-full lg:grid-cols-1 lg:grid-rows-3">
+            <MetricCard title="Note accuracy" value="91.4" unit="%" detail="↑ 2.1 vs last / ↑ 7.8 vs baseline" progress={91.4} footer={['3.1% wrong', '4.2% missed']} />
+            <MetricCard title="Active playing" value="38" unit="min" detail="of 52 min total" progress={(38 / 52) * 100} footer={['3 run throughs', '21 passage repeats']} />
+            <MetricCard title="Tempo stability" value="84" unit="/100" detail="↑ 11 vs baseline" footer={['Rushing, up to 131 bpm']} />
+          </aside>
+        </div>
+      </div>
+    </main>
   )
 }
 
