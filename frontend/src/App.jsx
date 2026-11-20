@@ -1,4 +1,5 @@
 import AnalyzePanel from './AnalyzePanel'  
+import { useAnalysis } from './useAnalysis'
 import { useState } from 'react'
 import heroImg from './assets/hero.png'
 import reactLogo from './assets/react.svg'
@@ -6,13 +7,14 @@ import viteLogo from './assets/vite.svg'
 import './App.css'
 
 function App() {
-  const [count, setCount] = useState(0)
+  const analysis = useAnalysis()
+  const s = analysis.stats
 
   return (
     <>
         <div class="w-[1728px] h-[1117px] relative bg-blue-200 overflow-hidden">
             <div class="w-[1353px] h-20 left-[188px] top-[69px] absolute bg-sky-500"></div>
-            <div class="w-[1339.32px] left-[188.85px] top-[77px] absolute text-center justify-start text-white text-5xl font-bold font-['Instrument_Sans']">Ode to Joy</div>
+            <div class="w-[1339.32px] left-[188.85px] top-[77px] absolute text-center justify-start text-white text-5xl font-bold font-['Instrument_Sans']">{analysis.lesson?.title ?? 'Ode to Joy'}</div>
             <div class="left-[62px] top-[356px] absolute justify-start text-black text-4xl font-bold font-['Instrument_Sans']">Overall</div>
             <div class="w-[1156px] h-64 left-[85px] top-[429px] absolute">
                 <div class="w-[1156px] h-64 left-0 top-0 absolute bg-white rounded-2xl"></div>
@@ -62,18 +64,18 @@ function App() {
                 <div class="justify-start text-black text-xs font-normal font-['Instrument_Sans']">Note accuracy</div>
                 <div class="size- inline-flex justify-center items-center gap-20">
                     <div class="size- flex justify-center items-center gap-1.5">
-                        <div class="justify-start text-black text-4xl font-bold font-['Instrument_Sans']">91.4</div>
+                        <div class="justify-start text-black text-4xl font-bold font-['Instrument_Sans']">{s ? s.accuracy.toFixed(1) : '—'}</div>
                         <div class="justify-start text-black text-xs font-normal font-['Instrument_Sans']">%</div>
                     </div>
-                    <div class="justify-start text-black text-xs font-normal font-['Instrument_Sans']">^ 2.1 vs last/^7.8 vs baseline</div>
+                   <div class="justify-start text-black text-xs font-normal font-['Instrument_Sans']">{s ? s.correct + ' of ' + s.total + ' notes' : 'No take yet'}</div>
                 </div>
                 <div class="w-80 h-2 relative">
                     <div class="w-80 h-2 left-0 top-0 absolute bg-zinc-300 rounded-[10px]"></div>
-                    <div class="w-48 h-2 left-0 top-0 absolute bg-blue-900 rounded-[10px]"></div>
+                    <div class="h-2 left-0 top-0 absolute bg-blue-900 rounded-[10px]" style={{ width: (s?.accuracy ?? 0) + '%' }}></div>
                 </div>
                 <div class="size- inline-flex justify-start items-start gap-5">
-                    <div class="justify-start text-black text-xs font-normal font-['Instrument_Sans']">3.1% wrong</div>
-                    <div class="justify-start text-black text-xs font-normal font-['Instrument_Sans']">4.2% missed</div>
+                    <div class="justify-start text-black text-xs font-normal font-['Instrument_Sans']">{s ? s.wrongPct.toFixed(1) : '—'}% wrong</div>
+                    <div class="justify-start text-black text-xs font-normal font-['Instrument_Sans']">{s ? s.missedPct.toFixed(1) : '—'}% missed</div>
                 </div>
             </div>
             <div class="w-96 p-2.5 left-[1291px] top-[833px] absolute inline-flex justify-start items-start gap-2.5">
