@@ -61,8 +61,8 @@ function App() {
             </div>
             <div class="w-80 h-36 px-2.5 py-1.5 left-[1304px] top-[432px] absolute inline-flex flex-col justify-start items-start gap-1.5">
                 <div class="w-80 h-36 left-0 top-0 absolute bg-white rounded-2xl"></div>
-                <div class="justify-start text-black text-xs font-normal font-['Instrument_Sans']">Note accuracy</div>
-                <div class="size- inline-flex justify-center items-center gap-20">
+                <div class="relative justify-start text-black text-xs font-normal font-['Instrument_Sans']">Note accuracy</div>
+                <div class="relative size- inline-flex justify-center items-center gap-20">
                     <div class="size- flex justify-center items-center gap-1.5">
                         <div class="justify-start text-black text-4xl font-bold font-['Instrument_Sans']">{s ? s.accuracy.toFixed(1) : '—'}</div>
                         <div class="justify-start text-black text-xs font-normal font-['Instrument_Sans']">%</div>
@@ -73,7 +73,7 @@ function App() {
                     <div class="w-80 h-2 left-0 top-0 absolute bg-zinc-300 rounded-[10px]"></div>
                     <div class="h-2 left-0 top-0 absolute bg-blue-900 rounded-[10px]" style={{ width: (s?.accuracy ?? 0) + '%' }}></div>
                 </div>
-                <div class="size- inline-flex justify-start items-start gap-5">
+                <div class="relative size- inline-flex justify-start items-start gap-5">
                     <div class="justify-start text-black text-xs font-normal font-['Instrument_Sans']">{s ? s.wrongPct.toFixed(1) : '—'}% wrong</div>
                     <div class="justify-start text-black text-xs font-normal font-['Instrument_Sans']">{s ? s.missedPct.toFixed(1) : '—'}% missed</div>
                 </div>
@@ -132,7 +132,7 @@ function App() {
             <div class="w-72 h-12 left-[163px] top-[864px] absolute justify-center"><span class="text-black text-lg font-bold font-['Instrument_Sans']">Tempo:   </span><span class="text-black text-2xl font-bold font-['Instrument_Sans']">Rushing<br/></span><span class="text-black text-base font-normal font-['Instrument_Sans']">Measures 106-110</span></div>
             <div class="size-28 left-[476px] top-[174px] absolute border"></div>
         </div>
-        <AnalyzePanel />                        
+       <AnalyzePanel analysis={analysis} showResults={false} />               
     </>
   )
 }

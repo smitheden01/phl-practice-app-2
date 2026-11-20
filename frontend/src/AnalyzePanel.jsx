@@ -1,9 +1,9 @@
-import { useAnalysis } from "./useAnalysis";
-
-// Self-contained panel that floats in the top-right corner of the page.
-// Add it to App.jsx with one line: <AnalyzePanel />
-export default function AnalyzePanel() {
-  const a = useAnalysis();
+// Floating record/upload panel in the top-right corner of the page.
+// Pass in the result of useAnalysis() so the page and the panel share the
+// same data:
+//   const analysis = useAnalysis()
+//   <AnalyzePanel analysis={analysis} showResults={false} />
+export default function AnalyzePanel({ analysis: a, showResults = true }) {
   const busy = a.status === "analyzing";
 
   return (
@@ -44,7 +44,7 @@ export default function AnalyzePanel() {
       {busy && <div className="text-sm">Analyzing — this can take up to 30 seconds…</div>}
       {a.status === "error" && <div className="text-sm text-red-700">{a.error}</div>}
 
-      {a.stats && (
+      {showResults && a.stats && (
         <div className="flex flex-col gap-1 text-sm">
           <div>
             <span className="text-3xl font-bold">{a.stats.accuracy.toFixed(1)}</span>% accuracy

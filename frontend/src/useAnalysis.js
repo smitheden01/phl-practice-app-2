@@ -82,6 +82,9 @@ export function useAnalysis() {
       total,
       wrongPct: total ? (100 * count("wrong_pitch")) / total : 0,
       missedPct: total ? (100 * count("missed")) / total : 0,
+      // { curve: [{beat, measure, time_s, bpm}], median_bpm, max_bpm,
+      //   stability (0–100), rushing: [measures], dragging: [measures] } or null
+      tempo: result.tempo ?? null,
       errors: notes
         .filter((n) => n.label !== "correct")
         .map((n) => ({
