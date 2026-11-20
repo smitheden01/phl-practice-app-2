@@ -1,3 +1,4 @@
+import AnalyzePanel from './AnalyzePanel'  
 import { useState } from 'react'
 import heroImg from './assets/hero.png'
 import reactLogo from './assets/react.svg'
@@ -129,6 +130,7 @@ function App() {
             <div class="w-72 h-12 left-[163px] top-[864px] absolute justify-center"><span class="text-black text-lg font-bold font-['Instrument_Sans']">Tempo:   </span><span class="text-black text-2xl font-bold font-['Instrument_Sans']">Rushing<br/></span><span class="text-black text-base font-normal font-['Instrument_Sans']">Measures 106-110</span></div>
             <div class="size-28 left-[476px] top-[174px] absolute border"></div>
         </div>
+        <AnalyzePanel />                        
     </>
   )
 }
