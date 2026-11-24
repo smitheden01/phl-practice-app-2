@@ -1,0 +1,688 @@
+{
+  "active_playing": {
+    "active_minutes": 0.3,
+    "active_pct": 82.2,
+    "passage_repeats": 0,
+    "passages": [],
+    "recorded_minutes": 0.4,
+    "run_throughs": 2,
+    "session_minutes": 0.4,
+    "started_at": "2026-11-24T02:15:32.539489+00:00",
+    "unmatched": 0
+  },
+  "comparison": {
+    "bars": [
+      {
+        "bar": 1,
+        "last_bpm": 100.3,
+        "this_bpm": 99.2
+      },
+      {
+        "bar": 2,
+        "last_bpm": 111.9,
+        "this_bpm": 114.6
+      },
+      {
+        "bar": 3,
+        "last_bpm": 111.7,
+        "this_bpm": 111.0
+      },
+      {
+        "bar": 4,
+        "last_bpm": 98.8,
+        "this_bpm": 112.0
+      }
+    ],
+    "last_session": {
+      "accuracy": 96.7,
+      "average_bpm": 105.4,
+      "on_time_pct": 87.7,
+      "stability": 83.2,
+      "takes": 4
+    },
+    "pitch": {
+      "accuracy_change_points": 0.0,
+      "improvement_pct": 0.0,
+      "most_improved": []
+    },
+    "tempo": {
+      "stability_change_pct": 2.2,
+      "text": "More steady"
+    },
+    "this_session": {
+      "accuracy": 96.7,
+      "average_bpm": 107.2,
+      "on_time_pct": 88.4,
+      "stability": 85.0,
+      "takes": 2
+    }
+  },
+  "history": [
+    {
+      "accuracy": 96.7,
+      "active_minutes": 0.7,
+      "average_bpm": 105.4,
+      "on_time_pct": 87.7,
+      "session_id": 1,
+      "stability": 83.2,
+      "started_at": "2026-11-24T02:15:09.897084+00:00",
+      "takes": 4
+    },
+    {
+      "accuracy": 96.7,
+      "active_minutes": 0.3,
+      "average_bpm": 107.2,
+      "on_time_pct": 88.4,
+      "session_id": 2,
+      "stability": 85.0,
+      "started_at": "2026-11-24T02:15:32.539489+00:00",
+      "takes": 2
+    }
+  ],
+  "note_accuracy": {
+    "accuracy": 93.3,
+    "correct": 14,
+    "expected": 15,
+    "extra": 0,
+    "missed_pct": 0.0,
+    "missing": 0,
+    "vs_baseline": -6.7,
+    "vs_last": -6.7,
+    "wrong": 1,
+    "wrong_pct": 6.7
+  },
+  "problem_areas": [
+    {
+      "detail": "up to 124 bpm (+13% vs your tempo)",
+      "end_bar": 4,
+      "label": "Rushing",
+      "rank": 1,
+      "severity": 0.51,
+      "start_bar": 4,
+      "text": "Measure 4",
+      "type": "tempo"
+    },
+    {
+      "detail": "1 of 3 notes",
+      "end_bar": 4,
+      "label": "Wrong notes",
+      "rank": 2,
+      "severity": 0.33,
+      "start_bar": 4,
+      "text": "Measure 4",
+      "type": "pitch"
+    }
+  ],
+  "rhythm": {
+    "early": 0,
+    "late": 2,
+    "notes": [
+      {
+        "bar": 1,
+        "beat": 1.0,
+        "note_id": "RH2",
+        "offset_beats": 0.07,
+        "offset_ms": 43,
+        "timing": "on_time"
+      },
+      {
+        "bar": 1,
+        "beat": 2.0,
+        "note_id": "RH3",
+        "offset_beats": 0.01,
+        "offset_ms": 5,
+        "timing": "on_time"
+      },
+      {
+        "bar": 1,
+        "beat": 3.0,
+        "note_id": "RH4",
+        "offset_beats": -0.05,
+        "offset_ms": -29,
+        "timing": "on_time"
+      },
+      {
+        "bar": 2,
+        "beat": 4.0,
+        "note_id": "RH5",
+        "offset_beats": 0.21,
+        "offset_ms": 116,
+        "timing": "late"
+      },
+      {
+        "bar": 2,
+        "beat": 5.0,
+        "note_id": "RH6",
+        "offset_beats": 0.02,
+        "offset_ms": 11,
+        "timing": "on_time"
+      },
+      {
+        "bar": 2,
+        "beat": 6.0,
+        "note_id": "RH7",
+        "offset_beats": -0.07,
+        "offset_ms": -35,
+        "timing": "on_time"
+      },
+      {
+        "bar": 2,
+        "beat": 7.0,
+        "note_id": "RH8",
+        "offset_beats": -0.06,
+        "offset_ms": -35,
+        "timing": "on_time"
+      },
+      {
+        "bar": 3,
+        "beat": 8.0,
+        "note_id": "RH9",
+        "offset_beats": -0.03,
+        "offset_ms": -17,
+        "timing": "on_time"
+      },
+      {
+        "bar": 3,
+        "beat": 9.0,
+        "note_id": "RH10",
+        "offset_beats": 0.11,
+        "offset_ms": 58,
+        "timing": "on_time"
+      },
+      {
+        "bar": 3,
+        "beat": 10.0,
+        "note_id": "RH11",
+        "offset_beats": 0.01,
+        "offset_ms": 6,
+        "timing": "on_time"
+      },
+      {
+        "bar": 3,
+        "beat": 11.0,
+        "note_id": "RH12",
+        "offset_beats": -0.07,
+        "offset_ms": -39,
+        "timing": "on_time"
+      },
+      {
+        "bar": 4,
+        "beat": 12.0,
+        "note_id": "RH13",
+        "offset_beats": 0.08,
+        "offset_ms": 42,
+        "timing": "on_time"
+      },
+      {
+        "bar": 4,
+        "beat": 13.5,
+        "note_id": "RH14",
+        "offset_beats": 0.3,
+        "offset_ms": 139,
+        "timing": "late"
+      }
+    ],
+    "on_time_pct": 84.6
+  },
+  "score": {
+    "active": true,
+    "composer": "Ludwig van Beethoven",
+    "difficulty": "beginner",
+    "reference_bpm": 120,
+    "score_id": "ode_melody",
+    "section": "Main Theme — bars 1–4",
+    "supported_hands": [
+      "rh"
+    ],
+    "time_signature": "4/4",
+    "title": "Ode to Joy (Melody)",
+    "version": "1.0"
+  },
+  "sheet": {
+    "events": [
+      {
+        "attempted": true,
+        "bar": 1,
+        "beats": 1.0,
+        "expected": [
+          64
+        ],
+        "flags": [],
+        "hand": "RH",
+        "note_id": "RH1",
+        "observed": [
+          64
+        ],
+        "offset_ms": null,
+        "start_beat": 0.0,
+        "start_seconds": 0.813,
+        "status": "ok",
+        "timing": null
+      },
+      {
+        "attempted": true,
+        "bar": 1,
+        "beats": 1.0,
+        "expected": [
+          64
+        ],
+        "flags": [],
+        "hand": "RH",
+        "note_id": "RH2",
+        "observed": [
+          64
+        ],
+        "offset_ms": 43,
+        "start_beat": 1.0,
+        "start_seconds": 1.463,
+        "status": "ok",
+        "timing": "on_time"
+      },
+      {
+        "attempted": true,
+        "bar": 1,
+        "beats": 1.0,
+        "expected": [
+          65
+        ],
+        "flags": [],
+        "hand": "RH",
+        "note_id": "RH3",
+        "observed": [
+          65
+        ],
+        "offset_ms": 5,
+        "start_beat": 2.0,
+        "start_seconds": 2.043,
+        "status": "ok",
+        "timing": "on_time"
+      },
+      {
+        "attempted": true,
+        "bar": 1,
+        "beats": 1.0,
+        "expected": [
+          67
+        ],
+        "flags": [],
+        "hand": "RH",
+        "note_id": "RH4",
+        "observed": [
+          67
+        ],
+        "offset_ms": -29,
+        "start_beat": 3.0,
+        "start_seconds": 2.601,
+        "status": "ok",
+        "timing": "on_time"
+      },
+      {
+        "attempted": true,
+        "bar": 2,
+        "beats": 1.0,
+        "expected": [
+          67
+        ],
+        "flags": [],
+        "hand": "RH",
+        "note_id": "RH5",
+        "observed": [
+          67
+        ],
+        "offset_ms": 116,
+        "start_beat": 4.0,
+        "start_seconds": 3.274,
+        "status": "ok",
+        "timing": "late"
+      },
+      {
+        "attempted": true,
+        "bar": 2,
+        "beats": 1.0,
+        "expected": [
+          65
+        ],
+        "flags": [],
+        "hand": "RH",
+        "note_id": "RH6",
+        "observed": [
+          65
+        ],
+        "offset_ms": 11,
+        "start_beat": 5.0,
+        "start_seconds": 3.738,
+        "status": "ok",
+        "timing": "on_time"
+      },
+      {
+        "attempted": true,
+        "bar": 2,
+        "beats": 1.0,
+        "expected": [
+          64
+        ],
+        "flags": [],
+        "hand": "RH",
+        "note_id": "RH7",
+        "observed": [
+          64
+        ],
+        "offset_ms": -35,
+        "start_beat": 6.0,
+        "start_seconds": 4.249,
+        "status": "ok",
+        "timing": "on_time"
+      },
+      {
+        "attempted": true,
+        "bar": 2,
+        "beats": 1.0,
+        "expected": [
+          62
+        ],
+        "flags": [],
+        "hand": "RH",
+        "note_id": "RH8",
+        "observed": [
+          62
+        ],
+        "offset_ms": -35,
+        "start_beat": 7.0,
+        "start_seconds": 4.783,
+        "status": "ok",
+        "timing": "on_time"
+      },
+      {
+        "attempted": true,
+        "bar": 3,
+        "beats": 1.0,
+        "expected": [
+          60
+        ],
+        "flags": [],
+        "hand": "RH",
+        "note_id": "RH9",
+        "observed": [
+          60
+        ],
+        "offset_ms": -17,
+        "start_beat": 8.0,
+        "start_seconds": 5.341,
+        "status": "ok",
+        "timing": "on_time"
+      },
+      {
+        "attempted": true,
+        "bar": 3,
+        "beats": 1.0,
+        "expected": [
+          60
+        ],
+        "flags": [],
+        "hand": "RH",
+        "note_id": "RH10",
+        "observed": [
+          60
+        ],
+        "offset_ms": 58,
+        "start_beat": 9.0,
+        "start_seconds": 5.944,
+        "status": "ok",
+        "timing": "on_time"
+      },
+      {
+        "attempted": true,
+        "bar": 3,
+        "beats": 1.0,
+        "expected": [
+          62
+        ],
+        "flags": [],
+        "hand": "RH",
+        "note_id": "RH11",
+        "observed": [
+          62
+        ],
+        "offset_ms": 6,
+        "start_beat": 10.0,
+        "start_seconds": 6.455,
+        "status": "ok",
+        "timing": "on_time"
+      },
+      {
+        "attempted": true,
+        "bar": 3,
+        "beats": 1.0,
+        "expected": [
+          64
+        ],
+        "flags": [],
+        "hand": "RH",
+        "note_id": "RH12",
+        "observed": [
+          64
+        ],
+        "offset_ms": -39,
+        "start_beat": 11.0,
+        "start_seconds": 6.966,
+        "status": "ok",
+        "timing": "on_time"
+      },
+      {
+        "attempted": true,
+        "bar": 4,
+        "beats": 1.5,
+        "expected": [
+          64
+        ],
+        "flags": [],
+        "hand": "RH",
+        "note_id": "RH13",
+        "observed": [
+          64
+        ],
+        "offset_ms": 42,
+        "start_beat": 12.0,
+        "start_seconds": 7.546,
+        "status": "ok",
+        "timing": "on_time"
+      },
+      {
+        "attempted": true,
+        "bar": 4,
+        "beats": 0.5,
+        "expected": [
+          62
+        ],
+        "flags": [],
+        "hand": "RH",
+        "note_id": "RH14",
+        "observed": [
+          74
+        ],
+        "offset_ms": 139,
+        "start_beat": 13.5,
+        "start_seconds": 8.382,
+        "status": "wrong",
+        "timing": "late"
+      },
+      {
+        "attempted": true,
+        "bar": 4,
+        "beats": 2.0,
+        "expected": [
+          62
+        ],
+        "flags": [],
+        "hand": "RH",
+        "note_id": "RH15",
+        "observed": [
+          62
+        ],
+        "offset_ms": null,
+        "start_beat": 14.0,
+        "start_seconds": 8.475,
+        "status": "ok",
+        "timing": null
+      }
+    ],
+    "highlight": [
+      {
+        "end_bar": 4,
+        "start_bar": 4,
+        "type": "tempo"
+      },
+      {
+        "end_bar": 4,
+        "start_bar": 4,
+        "type": "pitch"
+      }
+    ]
+  },
+  "take": {
+    "bars": "Measures 1–4",
+    "created_at": "2026-11-24T02:15:32.857146+00:00",
+    "end_bar": 4,
+    "id": 8,
+    "kind": "run_through",
+    "start_bar": 1,
+    "total_bars": 4
+  },
+  "tempo": {
+    "average_bpm": 109.5,
+    "bars": [
+      {
+        "bar": 1,
+        "bpm": 99.0,
+        "status": "steady",
+        "vs_typical_pct": -9.6
+      },
+      {
+        "bar": 2,
+        "bpm": 115.9,
+        "status": "steady",
+        "vs_typical_pct": 5.8
+      },
+      {
+        "bar": 3,
+        "bpm": 110.5,
+        "status": "steady",
+        "vs_typical_pct": 0.9
+      },
+      {
+        "bar": 4,
+        "bpm": 123.5,
+        "status": "rushing",
+        "vs_typical_pct": 12.8
+      }
+    ],
+    "curve": [
+      {
+        "bar": 1,
+        "beat": 0.0,
+        "bpm": 97.6,
+        "time_seconds": 0.813
+      },
+      {
+        "bar": 1,
+        "beat": 1.0,
+        "bpm": 100.9,
+        "time_seconds": 1.463
+      },
+      {
+        "bar": 1,
+        "beat": 2.0,
+        "bpm": 99.0,
+        "time_seconds": 2.043
+      },
+      {
+        "bar": 1,
+        "beat": 3.0,
+        "bpm": 103.8,
+        "time_seconds": 2.601
+      },
+      {
+        "bar": 2,
+        "beat": 4.0,
+        "bpm": 108.1,
+        "time_seconds": 3.274
+      },
+      {
+        "bar": 2,
+        "beat": 5.0,
+        "bpm": 112.4,
+        "time_seconds": 3.738
+      },
+      {
+        "bar": 2,
+        "beat": 6.0,
+        "bpm": 115.9,
+        "time_seconds": 4.249
+      },
+      {
+        "bar": 2,
+        "beat": 7.0,
+        "bpm": 109.0,
+        "time_seconds": 4.783
+      },
+      {
+        "bar": 3,
+        "beat": 8.0,
+        "bpm": 107.7,
+        "time_seconds": 5.341
+      },
+      {
+        "bar": 3,
+        "beat": 9.0,
+        "bpm": 109.5,
+        "time_seconds": 5.944
+      },
+      {
+        "bar": 3,
+        "beat": 10.0,
+        "bpm": 110.5,
+        "time_seconds": 6.455
+      },
+      {
+        "bar": 3,
+        "beat": 11.0,
+        "bpm": 112.8,
+        "time_seconds": 6.966
+      },
+      {
+        "bar": 4,
+        "beat": 12.0,
+        "bpm": 114.6,
+        "time_seconds": 7.546
+      },
+      {
+        "bar": 4,
+        "beat": 13.5,
+        "bpm": 123.5,
+        "time_seconds": 8.382
+      },
+      {
+        "bar": 4,
+        "beat": 14.0,
+        "bpm": 123.5,
+        "time_seconds": 8.475
+      }
+    ],
+    "max_bpm": 123.5,
+    "min_bpm": 97.6,
+    "regions": [
+      {
+        "end_bar": 4,
+        "peak_bpm": 123.5,
+        "start_bar": 4,
+        "type": "rushing",
+        "vs_typical_pct": 12.8
+      }
+    ],
+    "stability": 83,
+    "stability_vs_baseline": -3.0,
+    "summary": "Rushing, up to 124 bpm",
+    "target_bpm": 120,
+    "vs_target_pct": -8.8
+  }
+}

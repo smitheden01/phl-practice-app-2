@@ -1,5 +1,69 @@
 @import "tailwindcss";
 
+.tempo-line {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: tempo-line-draw 2.2s ease-out forwards;
+}
+
+.tempo-line-previous {
+  animation-delay: 0.3s;
+}
+
+.tempo-data-point {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: tempo-point-pulse 1.8s ease-in-out infinite alternate;
+}
+
+.tempo-marker {
+  filter: drop-shadow(0 1px 2px rgb(15 23 42 / 45%));
+}
+
+@keyframes tempo-line-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes tempo-point-pulse {
+  from {
+    opacity: 0.65;
+    transform: scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.25);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tempo-line {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+
+  .tempo-data-point {
+    animation: none;
+  }
+
+  .tempo-marker {
+    display: none;
+  }
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  min-height: 100%;
+  margin: 0;
+}
+
+* {
+  box-sizing: border-box;
+}
+
 .counter {
   font-size: 16px;
   padding: 5px 10px;
