@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useDashboard } from './useDashboard'  
 import odeToJoyImage from '../ode_to_joy.png'
 import './App.css'
 
@@ -178,6 +179,7 @@ function TempoChart({ comparison = false }) {
 }
 
 function App() {
+  const d = useDashboard('ode_melody'); console.log('dashboard', d.status, d.error, d.dashboard)
   const [selectedSong, setSelectedSong] = useState('')
   const [showResults, setShowResults] = useState(false)
 
