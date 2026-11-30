@@ -1,11 +1,34 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import odeToJoyImage from '../ode_to_joy.png'
 import './App.css'
+
+const scoreMeasureBounds = [0, 12.1, 19.2, 26.1, 33.2, 42.2, 50.4, 58.6, 66.6, 74.7, 83.3, 92.1, 100]
+const measureAccuracy = [96, 93, 82, 91, 88, 95, 90, 94, 87, 96, 92, 89]
 
 function UploadPage({ onSubmit }) {
   const [song, setSong] = useState('')
   const [file, setFile] = useState(null)
   const [fileError, setFileError] = useState('')
+  const [isRecording, setIsRecording] = useState(false)
+  const [recordingSeconds, setRecordingSeconds] = useState(0)
+  const mediaRecorderRef = useRef(null)
+  const recordingStreamRef = useRef(null)
+  const recordingChunksRef = useRef([])
+
+  useEffect(() => {
+    if (!isRecording) return undefined
+    const timerId = window.setInterval(() => {
+      setRecordingSeconds((seconds) => seconds + 1)
+    }, 1000)
+    return () => window.clearInterval(timerId)
+  }, [isRecording])
+
+  useEffect(() => () => {
+    if (mediaRecorderRef.current?.state === 'recording') {
+      mediaRecorderRef.current.stop()
+    }
+    recordingStreamRef.current?.getTracks().forEach((track) => track.stop())
+  }, [])
 
   function chooseFile(selectedFile) {
     if (!selectedFile) return
@@ -22,6 +45,63 @@ function UploadPage({ onSubmit }) {
   function handleDrop(event) {
     event.preventDefault()
     chooseFile(event.dataTransfer.files[0])
+  }
+
+  async function startRecording() {
+    if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
+      setFileError('In-app recording is not supported in this browser.')
+      return
+    }
+
+    try {
+      setFileError('')
+      setRecordingSeconds(0)
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+      recordingStreamRef.current = stream
+      const recorder = new MediaRecorder(stream)
+      mediaRecorderRef.current = recorder
+      recordingChunksRef.current = []
+
+      recorder.addEventListener('dataavailable', (event) => {
+        if (event.data.size > 0) recordingChunksRef.current.push(event.data)
+      })
+      recorder.addEventListener('stop', () => {
+        const recording = new Blob(recordingChunksRef.current, { type: recorder.mimeType || 'audio/webm' })
+        if (recording.size > 0) {
+          const extension = recorder.mimeType.includes('ogg') ? 'ogg' : 'webm'
+          setFile(new File([recording], `practice-recording.${extension}`, { type: recording.type }))
+        } else {
+          setFileError('No audio was captured. Please try recording again.')
+        }
+        stream.getTracks().forEach((track) => track.stop())
+        recordingStreamRef.current = null
+        setIsRecording(false)
+      })
+      recorder.addEventListener('error', () => {
+        setFileError('Recording failed. Please check your microphone and try again.')
+        stream.getTracks().forEach((track) => track.stop())
+        recordingStreamRef.current = null
+        setIsRecording(false)
+      })
+      recorder.start()
+      setIsRecording(true)
+    } catch (error) {
+      recordingStreamRef.current?.getTracks().forEach((track) => track.stop())
+      recordingStreamRef.current = null
+      setFileError(error instanceof Error ? `Could not access the microphone: ${error.message}` : 'Could not access the microphone. Check microphone permissions and try again.')
+    }
+  }
+
+  function stopRecording() {
+    if (mediaRecorderRef.current?.state === 'recording') {
+      mediaRecorderRef.current.stop()
+    }
+  }
+
+  function formatRecordingTime(seconds) {
+    const minutes = Math.floor(seconds / 60)
+    const remainingSeconds = seconds % 60
+    return `${minutes}:${String(remainingSeconds).padStart(2, '0')}`
   }
 
   return (
@@ -70,17 +150,33 @@ function UploadPage({ onSubmit }) {
               ) : (
                 <>
                   <p className="font-bold">Drag and drop your recording here</p>
-                  <p className="my-2 text-sm text-zinc-600">or</p>
-                  <label className="cursor-pointer rounded-lg bg-blue-950 px-5 py-3 font-bold text-white transition hover:bg-blue-900 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-blue-950">
-                    Choose audio file
-                    <input
-                      type="file"
-                      accept="audio/*"
-                      className="sr-only"
-                      onChange={(event) => chooseFile(event.target.files?.[0])}
-                      aria-label="Choose an audio recording"
-                    />
-                  </label>
+                  <p className="my-3 text-sm text-zinc-600">or choose how to add it</p>
+                  <div className="flex flex-wrap justify-center gap-3">
+                    <label className={`cursor-pointer rounded-lg bg-blue-950 px-5 py-3 font-bold text-white transition hover:bg-blue-900 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-blue-950 ${isRecording ? 'pointer-events-none opacity-50' : ''}`}>
+                      Upload audio
+                      <input
+                        type="file"
+                        accept="audio/*"
+                        className="sr-only"
+                        disabled={isRecording}
+                        onChange={(event) => chooseFile(event.target.files?.[0])}
+                        aria-label="Choose an audio recording"
+                      />
+                    </label>
+                    <button
+                      type="button"
+                      onClick={isRecording ? stopRecording : startRecording}
+                      className={`rounded-lg px-5 py-3 font-bold text-white transition focus-visible:outline-2 focus-visible:outline-offset-2 ${isRecording ? 'bg-red-700 hover:bg-red-800 focus-visible:outline-red-700' : 'bg-blue-900 hover:bg-blue-800 focus-visible:outline-blue-900'}`}
+                    >
+                      {isRecording ? 'Stop recording' : 'Record audio'}
+                    </button>
+                  </div>
+                  {isRecording && (
+                    <p className="mt-4 flex items-center gap-2 font-semibold text-red-700" role="status" aria-live="polite">
+                      <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-red-600" aria-hidden="true" />
+                      Recording · {formatRecordingTime(recordingSeconds)}
+                    </p>
+                  )}
                   <p className="mt-4 text-xs text-zinc-500">Audio files only</p>
                 </>
               )}
@@ -101,23 +197,83 @@ function UploadPage({ onSubmit }) {
   )
 }
 
+function MeasureAccuracyPage({ songTitle, measure, onBack }) {
+  const accuracy = measureAccuracy[(measure - 1) % measureAccuracy.length]
+  const totalNotes = 12 + (measure % 4)
+  const missedNotes = Math.max(0, Math.round((100 - accuracy) * totalNotes / 100))
+  const incorrectNotes = Math.max(0, Math.round((100 - accuracy) * totalNotes / 125))
+  const correctNotes = totalNotes - missedNotes - incorrectNotes
+
+  return (
+    <main className="min-h-dvh w-full bg-blue-200 px-[3vw] py-[2vh] text-black">
+      <div className="mx-auto flex w-full max-w-5xl flex-col gap-5">
+        <header className="rounded-lg bg-sky-500 px-[3%] py-[1.5%] text-center text-[clamp(1.8rem,3vw,3.5rem)] font-bold text-white">
+          {songTitle}
+        </header>
+        <button
+          type="button"
+          onClick={onBack}
+          className="self-start rounded-lg bg-blue-950 px-5 py-3 text-sm font-bold text-white transition hover:bg-blue-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-950"
+        >
+          ← Back to report
+        </button>
+        <section className="rounded-2xl bg-white p-[clamp(1.25rem,4vw,3rem)] shadow-sm">
+          <p className="mb-1 text-sm font-semibold uppercase tracking-wide text-blue-900">Measure {measure}</p>
+          <h1 className="mb-2 text-[clamp(1.5rem,2.2vw,2.8rem)] font-bold">Accuracy breakdown</h1>
+          <p className="mb-8 text-sm text-zinc-600 sm:text-base">Example measure-level results for this report.</p>
+
+          <div className="grid gap-4 sm:grid-cols-3">
+            <section className="rounded-xl bg-blue-50 p-5">
+              <p className="text-sm text-zinc-700">Note accuracy</p>
+              <p className="mt-2 text-3xl font-bold text-blue-950">{accuracy}%</p>
+              <div className="mt-4 h-2 overflow-hidden rounded-full bg-blue-200">
+                <div className="h-full rounded-full bg-blue-800" style={{ width: `${accuracy}%` }} />
+              </div>
+            </section>
+            <section className="rounded-xl bg-blue-50 p-5">
+              <p className="text-sm text-zinc-700">Correct notes</p>
+              <p className="mt-2 text-3xl font-bold text-blue-950">{correctNotes}</p>
+              <p className="mt-1 text-sm text-zinc-600">of {totalNotes} notes</p>
+            </section>
+            <section className="rounded-xl bg-blue-50 p-5">
+              <p className="text-sm text-zinc-700">Needs attention</p>
+              <p className="mt-2 text-3xl font-bold text-blue-950">{missedNotes + incorrectNotes}</p>
+              <p className="mt-1 text-sm text-zinc-600">{missedNotes} missed · {incorrectNotes} incorrect</p>
+            </section>
+          </div>
+
+          <div className="mt-6 rounded-xl border border-blue-100 p-5">
+            <h2 className="mb-2 text-lg font-bold text-blue-950">Practice focus</h2>
+            <p className="text-sm text-zinc-700">
+              {measure === 3
+                ? 'Review the notes and tempo in this measure; it is marked as a problem area in the report.'
+                : 'Review the highlighted notes in this measure and aim for an even, steady tempo.'}
+            </p>
+          </div>
+          <p className="mt-5 text-xs text-zinc-500">Demo breakdown for the selected measure; recording analysis is not connected.</p>
+        </section>
+      </div>
+    </main>
+  )
+}
+
 function MetricCard({ title, value, unit, detail, progress, footer }) {
   return (
-    <section className="flex min-h-0 min-w-0 flex-col gap-2 rounded-2xl bg-white p-[5%] shadow-sm md:gap-1 md:p-3">
-      <p className="text-[clamp(0.75rem,0.85vw,1rem)] md:text-[0.65rem] md:leading-tight">{title}</p>
-      <div className="mt-[4%] flex min-w-0 flex-wrap items-end justify-between gap-1 md:mt-0">
+    <section className="flex min-h-0 min-w-0 flex-col justify-center gap-[clamp(0.35rem,0.8vh,0.75rem)] rounded-2xl bg-white p-[5%] shadow-sm md:p-3">
+      <p className="text-[clamp(0.72rem,0.9vw,1rem)] leading-tight">{title}</p>
+      <div className="flex min-w-0 flex-wrap items-baseline justify-between gap-1">
         <div className="flex items-baseline gap-[0.3em]">
-          <strong className="text-[clamp(1.8rem,2.6vw,3rem)] leading-none md:text-[clamp(1.15rem,1.5vw,1.4rem)]">{value}</strong>
-          <span className="text-[clamp(0.75rem,0.85vw,1rem)] md:text-[0.6rem]">{unit}</span>
+          <strong className="text-[clamp(1.35rem,2vw,2rem)] leading-none">{value}</strong>
+          <span className="text-[clamp(0.68rem,0.8vw,0.9rem)]">{unit}</span>
         </div>
-        <span className="min-w-0 break-words text-[clamp(0.7rem,0.75vw,0.95rem)] md:w-full md:text-[0.62rem] md:leading-tight">{detail}</span>
+        <span className="min-w-0 break-words text-[clamp(0.62rem,0.75vw,0.82rem)] leading-tight">{detail}</span>
       </div>
       {progress != null && (
-        <div className="mt-[6%] h-[0.5rem] w-full shrink-0 overflow-hidden rounded-full bg-zinc-300 md:mt-0 md:h-1">
+        <div className="h-1 w-full shrink-0 overflow-hidden rounded-full bg-zinc-300">
           <div className="h-full rounded-full bg-blue-900" style={{ width: `${progress}%` }} />
         </div>
       )}
-      <div className="mt-[5%] flex min-w-0 flex-wrap justify-between gap-x-1 gap-y-1 break-words text-[clamp(0.7rem,0.75vw,0.95rem)] md:mt-0 md:text-[0.62rem] md:leading-tight">
+      <div className="flex min-w-0 flex-wrap justify-between gap-x-2 gap-y-1 break-words text-[clamp(0.62rem,0.75vw,0.82rem)] leading-tight">
         {footer.map((item, i) => <span className="min-w-0" key={i}>{item}</span>)}
       </div>
     </section>
@@ -180,6 +336,7 @@ function TempoChart({ comparison = false }) {
 function App() {
   const [selectedSong, setSelectedSong] = useState('')
   const [showResults, setShowResults] = useState(false)
+  const [selectedMeasure, setSelectedMeasure] = useState(null)
 
   if (!showResults) {
     return <UploadPage onSubmit={(song) => {
@@ -194,12 +351,23 @@ function App() {
     'moonlight-sonata': 'Moonlight Sonata',
     other: 'Custom Song',
   }
+  const songTitle = songTitles[selectedSong]
+
+  if (selectedMeasure !== null) {
+    return (
+      <MeasureAccuracyPage
+        songTitle={songTitle}
+        measure={selectedMeasure}
+        onBack={() => setSelectedMeasure(null)}
+      />
+    )
+  }
 
   return (
     <main className="min-h-dvh w-full bg-blue-200 px-[3vw] py-[2vh] text-black md:h-dvh">
       <div className="mx-auto flex w-full max-w-none flex-col md:h-full md:min-h-0">
         <header className="relative shrink-0 rounded-lg bg-sky-500 px-[3%] py-[1%] pr-[clamp(6rem,18vw,12rem)] text-center text-[clamp(1.6rem,2.5vw,3rem)] font-bold text-white">
-          {songTitles[selectedSong]}
+          {songTitle}
           <button
             type="button"
             onClick={() => setShowResults(false)}
@@ -213,6 +381,21 @@ function App() {
           <div className="relative h-full max-w-full shrink-0 aspect-[3148/288]">
             <img className="h-full w-full" src={odeToJoyImage} alt="Ode to Joy sheet music" />
             <div className="pointer-events-none absolute inset-y-0 left-[19%] w-[7%] bg-red-500/40" aria-label="Highlighted third measure" />
+            {scoreMeasureBounds.slice(0, -1).map((start, index) => {
+              const end = scoreMeasureBounds[index + 1]
+              const measure = index + 1
+              return (
+                <button
+                  key={measure}
+                  type="button"
+                  onClick={() => setSelectedMeasure(measure)}
+                  aria-label={`View accuracy for measure ${measure}`}
+                  title={`View accuracy for measure ${measure}`}
+                  className="absolute inset-y-0 bg-transparent transition-colors hover:bg-blue-500/15 focus-visible:bg-blue-500/20 focus-visible:outline-2 focus-visible:outline-blue-800"
+                  style={{ left: `${start}%`, width: `${end - start}%` }}
+                />
+              )
+            })}
           </div>
         </div>
         <div className="my-[0.5%] flex items-center justify-center ">
@@ -220,35 +403,35 @@ function App() {
         </div>
 
         <div className="grid min-h-0 grid-cols-1 gap-[1.5vw] md:flex-1 md:grid-cols-[minmax(0,3.3fr)_minmax(0,1fr)]">
-          <div className="flex min-h-0 min-w-0 flex-col gap-[2vh] md:grid md:h-full md:gap-y-[3vh] md:grid-rows-[minmax(0,1.05fr)_minmax(0,1fr)]">
-            <section className="h-[110%] -translate-y-1 rounded-2xl bg-white p-[1%] md:-translate-y-2">
-              <h3 className=" text-[clamp(0.95rem,1.15vw,1.4rem)] font-bold">Tempo Across the Piece</h3>
+          <div className="flex min-h-0 min-w-0 flex-col items-stretch gap-[2vh] md:grid md:h-full md:gap-y-[3vh] md:grid-rows-[minmax(0,1.05fr)_minmax(0,1fr)] md:items-stretch">
+            <section className="flex h-full min-h-0 flex-col justify-center rounded-2xl bg-white p-[1%]">
+              <h3 className="text-[clamp(0.95rem,1.15vw,1.4rem)] font-bold">Tempo Across the Piece</h3>
               <TempoChart />
             </section>
             <div className="grid min-h-0 grid-cols-1 gap-[2vw] md:grid-cols-[minmax(0,1fr)_minmax(0,1.9fr)] md:gap-[2%]">
-              <section className="min-h-0 min-w-0 rounded-2xl bg-white p-[4%] md:p-3">
-                <h3 className="mb-[4%] break-words text-[clamp(0.95rem,1.15vw,1.4rem)] font-bold md:mb-2 md:text-sm">Top Problem Areas</h3>
+              <section className="flex min-h-0 min-w-0 flex-col justify-center rounded-2xl bg-white p-3">
+                <h3 className="mb-[clamp(0.4rem,1vh,0.8rem)] break-words text-[clamp(0.9rem,1.15vw,1.3rem)] font-bold">Top Problem Areas</h3>
                 {[1, 2].map((num) => (
-                  <div key={num} className="mb-[4%] flex min-w-0 items-center gap-[5%] md:mb-2">
+                  <div key={num} className="mb-[clamp(0.35rem,0.8vh,0.7rem)] flex min-w-0 items-center gap-[5%]">
                     <span className="flex aspect-square w-[12%] min-w-5 shrink-0 items-center justify-center rounded-md bg-blue-950 text-[clamp(0.9rem,1.2vw,1.4rem)] font-bold text-white">{num}</span>
-                    <div className="min-w-0 break-words text-[clamp(0.8rem,1vw,1.2rem)] md:text-xs md:leading-tight">
+                    <div className="min-w-0 break-words text-[clamp(0.72rem,0.9vw,1rem)] leading-tight">
                       <p><strong>Tempo: <span className="text-[1.15em]">Rushing</span></strong></p>
                       <p>Measures 106–110</p>
                     </div>
                   </div>
                 ))}
               </section>
-              <section className="min-h-0 min-w-0 rounded-2xl bg-blue-950 p-[3%] text-white md:p-2">
-                <h3 className="mb-[2%] text-[clamp(0.95rem,1.15vw,1.4rem)] font-bold md:mb-1 md:text-sm">Compared to Last Practice...</h3>
-                <div className="grid min-w-0 grid-cols-1 items-start gap-[4%] sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+              <section className="flex min-h-0 min-w-0 flex-col justify-center rounded-2xl bg-blue-950 p-3 text-white">
+                <h3 className="mb-[clamp(0.4rem,1vh,0.8rem)] text-[clamp(0.9rem,1.15vw,1.3rem)] font-bold">Compared to Last Practice...</h3>
+                <div className="grid min-w-0 grid-cols-1 items-center gap-[clamp(0.4rem,1vw,0.8rem)] sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
                   <div className="min-w-0">
-                    <div className="mb-[2%] flex justify-between gap-2 text-[clamp(0.8rem,1vw,1.2rem)] md:text-[0.7rem]"><span className="text-blue-300">Last Session</span><span>This Session</span></div>
+                    <div className="mb-1 flex justify-between gap-2 text-[clamp(0.65rem,0.8vw,0.9rem)]"><span className="text-blue-300">Last Session</span><span>This Session</span></div>
                     <TempoChart comparison />
                   </div>
-                  <div className="min-w-0 break-words text-[clamp(0.8rem,1vw,1.2rem)] md:text-[0.65rem] md:leading-tight">
-                    <p className="font-bold">TEMPO: <span className="text-[1.35em]">10%</span> improvement</p>
+                  <div className="min-w-0 break-words text-[clamp(0.65rem,0.85vw,0.95rem)] leading-tight">
+                    <p className="font-bold">TEMPO: <span className="text-[1.2em]">10%</span> improvement</p>
                     <p className="mb-[4%]">More steady and spread over time</p>
-                    <p className="font-bold">PITCH ACCURACY: <span className="text-[1.35em]">20%</span> improvement</p>
+                    <p className="font-bold">PITCH ACCURACY: <span className="text-[1.2em]">20%</span> improvement</p>
                     <p>Measures 10–14</p>
                   </div>
                 </div>
