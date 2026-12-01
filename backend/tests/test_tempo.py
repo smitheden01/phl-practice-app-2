@@ -70,3 +70,19 @@ def test_classify_passage_vs_run_through():
     partial[14]["status"] = "ok"      # a stray false match far away is ignored
     c = classify(partial, 4)
     assert c["kind"] == "passage" and (c["start_bar"], c["end_bar"]) == (1, 2)
+
+
+def test_bar_with_too_few_notes_is_not_judged():
+    # only beats 0-5 played: bar 2 has just two notes (beats 4, 5)
+    tempo = analyze_tempo(events_from_times(steady(n=6)), 4)
+    bar2 = next(b for b in tempo["bars"] if b["bar"] == 2)
+    assert bar2["status"] == "no_data"
+
+
+def test_lopsided_beats_are_caught_by_rhythm():
+    times, t = [], 1.0
+    for i in range(16):
+        times.append(t)
+        t += 0.3 if i % 2 else 0.7    # long-short pairs, ~20% of a beat off
+    rhythm = analyze_rhythm(events_from_times(times), 4)
+    assert rhythm["on_time_pct"] < 50

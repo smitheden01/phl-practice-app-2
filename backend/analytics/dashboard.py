@@ -219,6 +219,7 @@ def build(conn, score_meta: dict, take_id: int | None = None) -> dict | None:
             "bars": _bar_text(current["start_bar"], current["end_bar"]),
             "start_bar": current["start_bar"], "end_bar": current["end_bar"],
             "total_bars": s["total_bars"],
+            "beats_per_bar": s["beats_per_bar"],
         },
         "note_accuracy": {
             **s["pitch"],

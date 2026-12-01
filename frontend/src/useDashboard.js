@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { getDashboard, getScores, uploadTake } from "./api";
 import { useRecorder } from "./useRecorder";
 
@@ -7,7 +7,7 @@ import { useRecorder } from "./useRecorder";
 //   const d = useDashboard()
 //   d.dashboard?.note_accuracy.accuracy      // 91.4
 //   d.dashboard?.tempo.curve                 // [{ beat, bar, bpm }, ...]
-//   d.uploadFile(file)                       // or d.toggleRecording()
+//   d.uploadFile(file, "auto", "ode_melody") // or d.toggleRecording()
 //
 // See backend/ARCHITECTURE.md for every field and which card it belongs to.
 export function useDashboard(initialScoreId) {
@@ -17,6 +17,7 @@ export function useDashboard(initialScoreId) {
   const [lastUpload, setLastUpload] = useState(null); // { upload, takes } from the latest upload
   const [status, setStatus] = useState("loading");   // loading | idle | recording | analyzing | error
   const [error, setError] = useState("");
+  const busy = useRef(false);                         // true while an upload is being analyzed
   const recorder = useRecorder();
 
   const fail = (e) => { setStatus("error"); setError(e.message ?? String(e)); };
@@ -31,36 +32,42 @@ export function useDashboard(initialScoreId) {
   }, []);
 
   const refresh = useCallback(async (takeId) => {
-    if (!scoreId) return;
+    if (!scoreId || busy.current) return;
     setStatus("loading");
     try {
-      setDashboard(await getDashboard(scoreId, takeId));
+      const data = await getDashboard(scoreId, takeId);
+      if (busy.current) return;   // an upload started meanwhile; its result wins
+      setDashboard(data);
       setStatus("idle");
     } catch (e) {
-      fail(e);
+      if (!busy.current) fail(e);
     }
   }, [scoreId]);
 
   useEffect(() => { refresh(); }, [refresh]);
 
-  async function send(blob, filename, mode) {
+  async function send(blob, filename, mode, sid) {
+    busy.current = true;
     setStatus("analyzing");
     setError("");
     try {
-      const res = await uploadTake(scoreId, blob, filename, mode);
+      const res = await uploadTake(sid, blob, filename, mode);
       setLastUpload({ upload: res.upload, takes: res.takes });
       setDashboard(res.dashboard);
       setStatus("idle");
     } catch (e) {
       fail(e);
+    } finally {
+      busy.current = false;
     }
   }
 
   // mode: "take" for one attempt, "session" to record a whole practice session
-  async function toggleRecording(mode = "auto") {
+  async function toggleRecording(mode = "auto", sid = scoreId) {
     if (recorder.recording) {
       const { blob, filename } = await recorder.stop();
-      send(blob, filename, mode);
+      if (sid !== scoreId) setScoreId(sid);
+      send(blob, filename, mode, sid);
     } else {
       try {
         await recorder.start();
@@ -71,8 +78,12 @@ export function useDashboard(initialScoreId) {
     }
   }
 
-  function uploadFile(file, mode = "auto") {
-    if (file) send(file, file.name, mode);
+  // uploadFile(file)                       -> current piece
+  // uploadFile(file, "auto", "ode_melody") -> switch to that piece and upload
+  function uploadFile(file, mode = "auto", sid = scoreId) {
+    if (!file || !sid) return;
+    if (sid !== scoreId) setScoreId(sid);
+    send(file, file.name, mode, sid);
   }
 
   return {

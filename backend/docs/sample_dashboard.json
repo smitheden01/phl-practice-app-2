@@ -1,13 +1,20 @@
 {
   "active_playing": {
-    "active_minutes": 0.3,
-    "active_pct": 82.2,
-    "passage_repeats": 0,
-    "passages": [],
+    "active_minutes": 0.4,
+    "active_pct": 83.4,
+    "passage_repeats": 1,
+    "passages": [
+      {
+        "count": 1,
+        "end_bar": 2,
+        "start_bar": 1,
+        "text": "Measures 1–2"
+      }
+    ],
     "recorded_minutes": 0.4,
     "run_throughs": 2,
     "session_minutes": 0.4,
-    "started_at": "2026-11-24T02:15:32.539489+00:00",
+    "started_at": "2026-11-24T03:01:02.527694+00:00",
     "unmatched": 0
   },
   "comparison": {
@@ -15,22 +22,22 @@
       {
         "bar": 1,
         "last_bpm": 100.3,
-        "this_bpm": 99.2
+        "this_bpm": 105.4
       },
       {
         "bar": 2,
         "last_bpm": 111.9,
-        "this_bpm": 114.6
+        "this_bpm": 106.0
       },
       {
         "bar": 3,
         "last_bpm": 111.7,
-        "this_bpm": 111.0
+        "this_bpm": 107.6
       },
       {
         "bar": 4,
         "last_bpm": 98.8,
-        "this_bpm": 112.0
+        "this_bpm": 104.6
       }
     ],
     "last_session": {
@@ -41,19 +48,19 @@
       "takes": 4
     },
     "pitch": {
-      "accuracy_change_points": 0.0,
-      "improvement_pct": 0.0,
+      "accuracy_change_points": -3.4,
+      "improvement_pct": -103.0,
       "most_improved": []
     },
     "tempo": {
-      "stability_change_pct": 2.2,
-      "text": "More steady"
+      "stability_change_pct": -3.8,
+      "text": "Less steady"
     },
     "this_session": {
-      "accuracy": 96.7,
-      "average_bpm": 107.2,
-      "on_time_pct": 88.4,
-      "stability": 85.0,
+      "accuracy": 93.3,
+      "average_bpm": 104.9,
+      "on_time_pct": 75.3,
+      "stability": 80.0,
       "takes": 2
     }
   },
@@ -65,164 +72,156 @@
       "on_time_pct": 87.7,
       "session_id": 1,
       "stability": 83.2,
-      "started_at": "2026-11-24T02:15:09.897084+00:00",
+      "started_at": "2026-11-24T03:00:39.756490+00:00",
       "takes": 4
     },
     {
-      "accuracy": 96.7,
-      "active_minutes": 0.3,
-      "average_bpm": 107.2,
-      "on_time_pct": 88.4,
+      "accuracy": 93.3,
+      "active_minutes": 0.4,
+      "average_bpm": 104.9,
+      "on_time_pct": 75.3,
       "session_id": 2,
-      "stability": 85.0,
-      "started_at": "2026-11-24T02:15:32.539489+00:00",
+      "stability": 80.0,
+      "started_at": "2026-11-24T03:01:02.527694+00:00",
       "takes": 2
     }
   ],
   "note_accuracy": {
-    "accuracy": 93.3,
-    "correct": 14,
+    "accuracy": 86.7,
+    "correct": 13,
     "expected": 15,
-    "extra": 0,
-    "missed_pct": 0.0,
-    "missing": 0,
-    "vs_baseline": -6.7,
-    "vs_last": -6.7,
+    "extra": 1,
+    "missed_pct": 6.7,
+    "missing": 1,
+    "vs_baseline": -13.3,
+    "vs_last": -13.3,
     "wrong": 1,
     "wrong_pct": 6.7
   },
   "problem_areas": [
     {
-      "detail": "up to 124 bpm (+13% vs your tempo)",
-      "end_bar": 4,
-      "label": "Rushing",
+      "detail": "3 of 3 notes early or late",
+      "end_bar": 2,
+      "label": "Uneven rhythm",
       "rank": 1,
-      "severity": 0.51,
-      "start_bar": 4,
-      "text": "Measure 4",
-      "type": "tempo"
+      "severity": 0.8,
+      "start_bar": 2,
+      "text": "Measure 2",
+      "type": "rhythm"
     },
     {
-      "detail": "1 of 3 notes",
-      "end_bar": 4,
-      "label": "Wrong notes",
+      "detail": "2 of 4 notes",
+      "end_bar": 2,
+      "label": "Wrong & missed notes",
       "rank": 2,
-      "severity": 0.33,
-      "start_bar": 4,
-      "text": "Measure 4",
+      "severity": 0.5,
+      "start_bar": 2,
+      "text": "Measure 2",
       "type": "pitch"
     }
   ],
   "rhythm": {
-    "early": 0,
+    "early": 3,
     "late": 2,
     "notes": [
       {
         "bar": 1,
         "beat": 1.0,
         "note_id": "RH2",
-        "offset_beats": 0.07,
-        "offset_ms": 43,
+        "offset_beats": -0.1,
+        "offset_ms": -53,
         "timing": "on_time"
       },
       {
         "bar": 1,
         "beat": 2.0,
         "note_id": "RH3",
-        "offset_beats": 0.01,
-        "offset_ms": 5,
+        "offset_beats": 0.07,
+        "offset_ms": 36,
         "timing": "on_time"
       },
       {
         "bar": 1,
         "beat": 3.0,
         "note_id": "RH4",
-        "offset_beats": -0.05,
-        "offset_ms": -29,
-        "timing": "on_time"
+        "offset_beats": -0.2,
+        "offset_ms": -128,
+        "timing": "early"
       },
       {
         "bar": 2,
         "beat": 4.0,
         "note_id": "RH5",
-        "offset_beats": 0.21,
-        "offset_ms": 116,
-        "timing": "late"
+        "offset_beats": -0.42,
+        "offset_ms": -297,
+        "timing": "early"
       },
       {
         "bar": 2,
         "beat": 5.0,
         "note_id": "RH6",
-        "offset_beats": 0.02,
-        "offset_ms": 11,
-        "timing": "on_time"
+        "offset_beats": 0.23,
+        "offset_ms": 176,
+        "timing": "late"
       },
       {
         "bar": 2,
         "beat": 6.0,
         "note_id": "RH7",
-        "offset_beats": -0.07,
-        "offset_ms": -35,
-        "timing": "on_time"
-      },
-      {
-        "bar": 2,
-        "beat": 7.0,
-        "note_id": "RH8",
-        "offset_beats": -0.06,
-        "offset_ms": -35,
-        "timing": "on_time"
+        "offset_beats": 0.49,
+        "offset_ms": 296,
+        "timing": "late"
       },
       {
         "bar": 3,
         "beat": 8.0,
         "note_id": "RH9",
-        "offset_beats": -0.03,
-        "offset_ms": -17,
-        "timing": "on_time"
+        "offset_beats": -0.27,
+        "offset_ms": -132,
+        "timing": "early"
       },
       {
         "bar": 3,
         "beat": 9.0,
         "note_id": "RH10",
-        "offset_beats": 0.11,
-        "offset_ms": 58,
+        "offset_beats": 0.02,
+        "offset_ms": 10,
         "timing": "on_time"
       },
       {
         "bar": 3,
         "beat": 10.0,
         "note_id": "RH11",
-        "offset_beats": 0.01,
-        "offset_ms": 6,
+        "offset_beats": -0.03,
+        "offset_ms": -18,
         "timing": "on_time"
       },
       {
         "bar": 3,
         "beat": 11.0,
         "note_id": "RH12",
-        "offset_beats": -0.07,
-        "offset_ms": -39,
+        "offset_beats": -0.03,
+        "offset_ms": -16,
         "timing": "on_time"
       },
       {
         "bar": 4,
         "beat": 12.0,
         "note_id": "RH13",
-        "offset_beats": 0.08,
-        "offset_ms": 42,
+        "offset_beats": 0.05,
+        "offset_ms": 31,
         "timing": "on_time"
       },
       {
         "bar": 4,
         "beat": 13.5,
         "note_id": "RH14",
-        "offset_beats": 0.3,
-        "offset_ms": 139,
-        "timing": "late"
+        "offset_beats": 0.08,
+        "offset_ms": 41,
+        "timing": "on_time"
       }
     ],
-    "on_time_pct": 84.6
+    "on_time_pct": 58.3
   },
   "score": {
     "active": true,
@@ -255,7 +254,7 @@
         ],
         "offset_ms": null,
         "start_beat": 0.0,
-        "start_seconds": 0.813,
+        "start_seconds": 0.975,
         "status": "ok",
         "timing": null
       },
@@ -272,7 +271,7 @@
         "observed": [
           64
         ],
-        "offset_ms": 43,
+        "offset_ms": -53,
         "start_beat": 1.0,
         "start_seconds": 1.463,
         "status": "ok",
@@ -291,9 +290,9 @@
         "observed": [
           65
         ],
-        "offset_ms": 5,
+        "offset_ms": 36,
         "start_beat": 2.0,
-        "start_seconds": 2.043,
+        "start_seconds": 2.067,
         "status": "ok",
         "timing": "on_time"
       },
@@ -310,11 +309,11 @@
         "observed": [
           67
         ],
-        "offset_ms": -29,
+        "offset_ms": -128,
         "start_beat": 3.0,
-        "start_seconds": 2.601,
+        "start_seconds": 2.577,
         "status": "ok",
-        "timing": "on_time"
+        "timing": "early"
       },
       {
         "attempted": true,
@@ -327,13 +326,13 @@
         "hand": "RH",
         "note_id": "RH5",
         "observed": [
-          67
+          69
         ],
-        "offset_ms": 116,
+        "offset_ms": -297,
         "start_beat": 4.0,
-        "start_seconds": 3.274,
-        "status": "ok",
-        "timing": "late"
+        "start_seconds": 3.111,
+        "status": "wrong",
+        "timing": "early"
       },
       {
         "attempted": true,
@@ -348,11 +347,11 @@
         "observed": [
           65
         ],
-        "offset_ms": 11,
+        "offset_ms": 176,
         "start_beat": 5.0,
-        "start_seconds": 3.738,
+        "start_seconds": 4.18,
         "status": "ok",
-        "timing": "on_time"
+        "timing": "late"
       },
       {
         "attempted": true,
@@ -367,11 +366,11 @@
         "observed": [
           64
         ],
-        "offset_ms": -35,
+        "offset_ms": 296,
         "start_beat": 6.0,
-        "start_seconds": 4.249,
+        "start_seconds": 4.807,
         "status": "ok",
-        "timing": "on_time"
+        "timing": "late"
       },
       {
         "attempted": true,
@@ -383,14 +382,12 @@
         "flags": [],
         "hand": "RH",
         "note_id": "RH8",
-        "observed": [
-          62
-        ],
-        "offset_ms": -35,
+        "observed": [],
+        "offset_ms": null,
         "start_beat": 7.0,
-        "start_seconds": 4.783,
-        "status": "ok",
-        "timing": "on_time"
+        "start_seconds": null,
+        "status": "missing",
+        "timing": null
       },
       {
         "attempted": true,
@@ -405,11 +402,11 @@
         "observed": [
           60
         ],
-        "offset_ms": -17,
+        "offset_ms": -132,
         "start_beat": 8.0,
-        "start_seconds": 5.341,
+        "start_seconds": 5.642,
         "status": "ok",
-        "timing": "on_time"
+        "timing": "early"
       },
       {
         "attempted": true,
@@ -424,9 +421,9 @@
         "observed": [
           60
         ],
-        "offset_ms": 58,
+        "offset_ms": 10,
         "start_beat": 9.0,
-        "start_seconds": 5.944,
+        "start_seconds": 6.223,
         "status": "ok",
         "timing": "on_time"
       },
@@ -443,9 +440,9 @@
         "observed": [
           62
         ],
-        "offset_ms": 6,
+        "offset_ms": -18,
         "start_beat": 10.0,
-        "start_seconds": 6.455,
+        "start_seconds": 6.78,
         "status": "ok",
         "timing": "on_time"
       },
@@ -462,9 +459,9 @@
         "observed": [
           64
         ],
-        "offset_ms": -39,
+        "offset_ms": -16,
         "start_beat": 11.0,
-        "start_seconds": 6.966,
+        "start_seconds": 7.361,
         "status": "ok",
         "timing": "on_time"
       },
@@ -481,9 +478,9 @@
         "observed": [
           64
         ],
-        "offset_ms": 42,
+        "offset_ms": 31,
         "start_beat": 12.0,
-        "start_seconds": 7.546,
+        "start_seconds": 7.964,
         "status": "ok",
         "timing": "on_time"
       },
@@ -498,13 +495,13 @@
         "hand": "RH",
         "note_id": "RH14",
         "observed": [
-          74
+          62
         ],
-        "offset_ms": 139,
+        "offset_ms": 41,
         "start_beat": 13.5,
-        "start_seconds": 8.382,
-        "status": "wrong",
-        "timing": "late"
+        "start_seconds": 8.824,
+        "status": "ok",
+        "timing": "on_time"
       },
       {
         "attempted": true,
@@ -521,168 +518,155 @@
         ],
         "offset_ms": null,
         "start_beat": 14.0,
-        "start_seconds": 8.475,
+        "start_seconds": 9.056,
         "status": "ok",
         "timing": null
       }
     ],
     "highlight": [
       {
-        "end_bar": 4,
-        "start_bar": 4,
-        "type": "tempo"
+        "end_bar": 2,
+        "start_bar": 2,
+        "type": "rhythm"
       },
       {
-        "end_bar": 4,
-        "start_bar": 4,
+        "end_bar": 2,
+        "start_bar": 2,
         "type": "pitch"
       }
     ]
   },
   "take": {
     "bars": "Measures 1–4",
-    "created_at": "2026-11-24T02:15:32.857146+00:00",
+    "beats_per_bar": 4.0,
+    "created_at": "2026-11-24T03:01:03.534574+00:00",
     "end_bar": 4,
-    "id": 8,
+    "id": 9,
     "kind": "run_through",
     "start_bar": 1,
     "total_bars": 4
   },
   "tempo": {
-    "average_bpm": 109.5,
+    "average_bpm": 104.8,
     "bars": [
       {
         "bar": 1,
-        "bpm": 99.0,
+        "bpm": 111.4,
         "status": "steady",
-        "vs_typical_pct": -9.6
+        "vs_typical_pct": 6.3
       },
       {
         "bar": 2,
-        "bpm": 115.9,
+        "bpm": 98.7,
         "status": "steady",
-        "vs_typical_pct": 5.8
+        "vs_typical_pct": -5.7
       },
       {
         "bar": 3,
-        "bpm": 110.5,
+        "bpm": 103.8,
         "status": "steady",
-        "vs_typical_pct": 0.9
+        "vs_typical_pct": -0.9
       },
       {
         "bar": 4,
-        "bpm": 123.5,
-        "status": "rushing",
-        "vs_typical_pct": 12.8
+        "bpm": 108.6,
+        "status": "steady",
+        "vs_typical_pct": 3.7
       }
     ],
     "curve": [
       {
         "bar": 1,
         "beat": 0.0,
-        "bpm": 97.6,
-        "time_seconds": 0.813
+        "bpm": 109.9,
+        "time_seconds": 0.975
       },
       {
         "bar": 1,
         "beat": 1.0,
-        "bpm": 100.9,
+        "bpm": 110.9,
         "time_seconds": 1.463
       },
       {
         "bar": 1,
         "beat": 2.0,
-        "bpm": 99.0,
-        "time_seconds": 2.043
+        "bpm": 111.4,
+        "time_seconds": 2.067
       },
       {
         "bar": 1,
         "beat": 3.0,
-        "bpm": 103.8,
-        "time_seconds": 2.601
+        "bpm": 92.6,
+        "time_seconds": 2.577
       },
       {
         "bar": 2,
         "beat": 4.0,
-        "bpm": 108.1,
-        "time_seconds": 3.274
+        "bpm": 84.7,
+        "time_seconds": 3.111
       },
       {
         "bar": 2,
         "beat": 5.0,
-        "bpm": 112.4,
-        "time_seconds": 3.738
+        "bpm": 77.3,
+        "time_seconds": 4.18
       },
       {
         "bar": 2,
         "beat": 6.0,
-        "bpm": 115.9,
-        "time_seconds": 4.249
-      },
-      {
-        "bar": 2,
-        "beat": 7.0,
-        "bpm": 109.0,
-        "time_seconds": 4.783
+        "bpm": 98.7,
+        "time_seconds": 4.807
       },
       {
         "bar": 3,
         "beat": 8.0,
-        "bpm": 107.7,
-        "time_seconds": 5.341
+        "bpm": 121.9,
+        "time_seconds": 5.642
       },
       {
         "bar": 3,
         "beat": 9.0,
-        "bpm": 109.5,
-        "time_seconds": 5.944
+        "bpm": 105.0,
+        "time_seconds": 6.223
       },
       {
         "bar": 3,
         "beat": 10.0,
-        "bpm": 110.5,
-        "time_seconds": 6.455
+        "bpm": 103.8,
+        "time_seconds": 6.78
       },
       {
         "bar": 3,
         "beat": 11.0,
-        "bpm": 112.8,
-        "time_seconds": 6.966
+        "bpm": 103.4,
+        "time_seconds": 7.361
       },
       {
         "bar": 4,
         "beat": 12.0,
-        "bpm": 114.6,
-        "time_seconds": 7.546
+        "bpm": 104.5,
+        "time_seconds": 7.964
       },
       {
         "bar": 4,
         "beat": 13.5,
-        "bpm": 123.5,
-        "time_seconds": 8.382
+        "bpm": 108.6,
+        "time_seconds": 8.824
       },
       {
         "bar": 4,
         "beat": 14.0,
-        "bpm": 123.5,
-        "time_seconds": 8.475
+        "bpm": 108.6,
+        "time_seconds": 9.056
       }
     ],
-    "max_bpm": 123.5,
-    "min_bpm": 97.6,
-    "regions": [
-      {
-        "end_bar": 4,
-        "peak_bpm": 123.5,
-        "start_bar": 4,
-        "type": "rushing",
-        "vs_typical_pct": 12.8
-      }
-    ],
-    "stability": 83,
-    "stability_vs_baseline": -3.0,
-    "summary": "Rushing, up to 124 bpm",
+    "max_bpm": 121.9,
+    "min_bpm": 77.3,
+    "regions": [],
+    "stability": 73,
+    "stability_vs_baseline": -13.0,
+    "summary": "Uneven tempo, 77–122 bpm",
     "target_bpm": 120,
-    "vs_target_pct": -8.8
+    "vs_target_pct": -12.7
   }
 }

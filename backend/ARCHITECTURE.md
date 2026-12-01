@@ -27,17 +27,22 @@ Three terminals:
 ```bash
 # 1. evaluation API (their repo, branch shreema-hmm)
 cd cadence-api
-python -m uvicorn api:app --port 8000
+python -m uvicorn api:app --port 8001
 
 # 2. our backend
 cd phl-practice-app-2/backend
 pip install -r requirements.txt        # also needs ffmpeg installed
-python app.py                          # http://127.0.0.1:5000
+EVAL_API_URL=http://127.0.0.1:8001 python app.py     # http://127.0.0.1:5000
 
 # 3. frontend
 cd phl-practice-app-2/frontend
 npm run dev
 ```
+
+Their API uses port 8001 here because some laptops already have another
+program (Splunk) on port 8000. Any free port works, as long as `EVAL_API_URL`
+matches it. Both terminals need the `piano` conda environment active, so that
+Python 3.11 and ffmpeg are found.
 
 Settings (environment variables, all optional):
 

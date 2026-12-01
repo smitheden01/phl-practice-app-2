@@ -131,7 +131,9 @@ def analyze_tempo(events, beats_per_bar=4, target_bpm=None):
     for bar in range(1, last_bar + 1):
         start, end = (bar - 1) * beats_per_bar, bar * beats_per_bar
         in_bar = [p for p in points if start - 1e-9 <= p[0] <= end + 1e-9]
-        fit = _fit(in_bar) if len(in_bar) >= 2 else None
+        # need at least 3 notes covering half a bar, or one stray gap dominates
+        enough = len(in_bar) >= 3 and in_bar[-1][0] - in_bar[0][0] >= beats_per_bar / 2
+        fit = _fit(in_bar) if enough else None
         if not fit or fit[1] <= 0:
             bars.append({"bar": bar, "bpm": None, "status": "no_data"})
             continue
@@ -159,8 +161,10 @@ def analyze_tempo(events, beats_per_bar=4, target_bpm=None):
         summary = f"Rushing, up to {regions[0]['peak_bpm']:.0f} bpm"
     elif regions:
         summary = f"Dragging, down to {regions[0]['peak_bpm']:.0f} bpm"
-    else:
+    elif stability >= 85:
         summary = "Steady tempo"
+    else:
+        summary = f"Uneven tempo, {min(bpms):.0f}–{max(bpms):.0f} bpm"
 
     out = {
         "average_bpm": round(typical, 1),

@@ -11,6 +11,7 @@ ingest.py -- what happens to one uploaded recording:
 from __future__ import annotations
 
 import os
+import subprocess
 import tempfile
 import time
 
@@ -39,8 +40,12 @@ def process(upload_path: str, filename: str, score_id: str, mode: str = "auto") 
         wav = os.path.join(tmp, "full.wav")
         try:
             audio.to_wav(upload_path, wav)
-        except Exception:
-            raise EvalError("Could not read that audio file.", 400, "UNREADABLE_AUDIO")
+        except FileNotFoundError:
+            raise EvalError("ffmpeg is not installed, or not on the PATH of the terminal running app.py.",
+                            500, "FFMPEG_MISSING")
+        except subprocess.CalledProcessError as exc:
+            detail = (exc.stderr or b"").decode(errors="ignore").strip()[-300:]
+            raise EvalError(f"Could not read that audio file. ffmpeg said: {detail}", 400, "UNREADABLE_AUDIO")
         y, sr = audio.load(wav)
         act = audio.activity(y, sr)
         if act["active_seconds"] < 1.0:
