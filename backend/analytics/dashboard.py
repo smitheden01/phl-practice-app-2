@@ -1,5 +1,5 @@
 """
-assembles everything the results dashboard shows, one key per
+dashboard.py -- assemble everything the results dashboard shows, one key per
 card, from the stored takes of one piece.
 """
 from __future__ import annotations
@@ -186,9 +186,9 @@ def active_playing(session, takes):
     }
 
 
-def build(conn, score_meta: dict, take_id: int | None = None) -> dict | None:
+def build(conn, user_id: int, score_meta: dict, take_id: int | None = None) -> dict | None:
     score_id = score_meta["score_id"]
-    takes = store.takes_for_score(conn, score_id)
+    takes = store.takes_for_score(conn, user_id, score_id)
     graded = [t for t in takes if t["kind"] != "unmatched"]
     if not graded:
         return None
@@ -204,7 +204,7 @@ def build(conn, score_meta: dict, take_id: int | None = None) -> dict | None:
     def delta(field, ref):
         return round(current[field] - ref[field], 1) if ref and ref[field] is not None and current[field] is not None else None
 
-    sessions = store.sessions_for_score(conn, score_id)
+    sessions = store.sessions_for_score(conn, user_id, score_id)
     by_session: dict[int, list] = {}
     for t in takes:
         by_session.setdefault(t["session_id"], []).append(t)

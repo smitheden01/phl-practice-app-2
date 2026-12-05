@@ -50,7 +50,8 @@ Settings (environment variables, all optional):
 |---|---|---|
 | `EVAL_API_URL` | `http://127.0.0.1:8000` | where the evaluation API runs |
 | `PIANO_EVAL_API_TOKEN` | none | passed on if their API requires a token |
-| `CADENCE_DB` | `backend/data/cadence.db` | practice history file (SQLite) |
+| `CADENCE_DB` | `backend/data/cadence.db` | accounts + practice history file (SQLite) |
+| `HOST` | `127.0.0.1` | set to `0.0.0.0` so other computers can reach the backend (turns debug mode off) |
 | `SESSION_GAP_MINUTES` | `30` | a longer break starts a new practice session |
 
 ## Files
@@ -63,21 +64,65 @@ Settings (environment variables, all optional):
 | `analytics/ingest.py` | what happens to one upload, start to finish |
 | `analytics/takes.py` | one evaluated take → summary (run-through or passage, accuracy, tempo, rhythm, errors per bar) |
 | `analytics/tempo.py` | tempo curve, rushing/dragging, stability, early/late notes |
-| `analytics/store.py` | saves sessions, uploads and takes in SQLite |
+| `analytics/store.py` | accounts, sign-in tokens, sessions, uploads and takes in SQLite |
+| `show_users.py` | prints every username and password |
 | `analytics/dashboard.py` | builds the dashboard JSON, one key per card |
 | `tests/test_tempo.py` | checks the tempo maths on synthetic recordings |
 | `docs/sample_dashboard.json` | a real dashboard response, for building the UI without running anything |
+
+## Accounts
+
+Each participant signs up with a username and password. Everything they record
+is saved to their account, so "vs last", "vs baseline", history and
+"Compared to last practice" only ever compare a person with themselves.
+
+Kept deliberately simple for the pilot:
+- **Passwords are stored in plain text** so the study team can tell someone
+  their password. List everyone with `python show_users.py` (from `backend/`).
+  The sign-up page tells participants not to reuse a password from elsewhere.
+- Signing in gives the browser a random token (kept in `localStorage`, sent as
+  `Authorization: Bearer <token>`). It lasts until they sign out.
+- Usernames are not case-sensitive ("Alice" and "alice" are the same account).
+  Any non-empty username and password are accepted.
+- No password reset and no lockout.
+- Practice recorded before accounts existed belongs to no one, so nobody sees it.
+
+## Running it for the pilot (one shared server)
+
+1. **Backend reachable from other computers:** start it with
+   `HOST=0.0.0.0 EVAL_API_URL=http://127.0.0.1:8001 python app.py`.
+   The evaluation API can stay private (`--port 8001` on 127.0.0.1); only our
+   backend talks to it.
+2. **Frontend pointing at the server:** create `frontend/.env` with
+   `VITE_API_URL=http://<server address>:5000`, then `npm run build` and serve
+   the `frontend/dist` folder (or run `npm run dev -- --host` for an informal pilot).
+3. **Use HTTPS if participants connect over the internet or public Wi-Fi.**
+   Without it, passwords travel unencrypted. On a trusted local network for a
+   short pilot, plain HTTP is an accepted risk.
+4. **Back up `backend/data/cadence.db` daily, and keep the copies private.** It
+   holds every account (including passwords) and every take.
+5. The Flask development server is fine for a handful of participants. For more
+   than ~20 people practising at once, run it under a production server
+   (e.g. `waitress-serve --port 5000 app:app`).
 
 ## Endpoints
 
 | Method & path | What it does |
 |---|---|
+| `POST /api/auth/signup` | JSON `{ username, password }` → `{ token, user }` |
+| `POST /api/auth/login` | JSON `{ username, password }` → `{ token, user }` |
+| `POST /api/auth/logout` | ends this sign-in |
+| `GET /api/auth/me` | who is signed in |
 | `GET /api/health` | our status, plus whether the evaluation API is reachable |
 | `GET /api/scores` | pieces you can practise (passed through from the evaluation API) |
 | `POST /api/takes` | upload a recording. Form fields: `file`, `score_id`, `mode` = `take`, `session` or `auto`. Returns `{ upload, takes, dashboard }` |
 | `GET /api/dashboard/<score_id>` | the dashboard for the latest take (`?take_id=N` for an older one). 404 `NO_TAKES` if nothing was recorded yet |
 | `GET /api/takes?score_id=…` | list of saved takes |
-| `DELETE /api/history/<score_id>` | wipe saved practice for a piece (before a demo) |
+| `DELETE /api/history/<score_id>` | wipe your own saved practice for a piece |
+
+Everything below `/api/scores` requires sign-in (`Authorization: Bearer <token>`)
+and only reads or writes the signed-in user's own practice; without it you get
+401 `NOT_SIGNED_IN`.
 
 Any audio format works for uploads (browser `.webm`, phone `.m4a`, `.mp3`,
 `.wav`). The backend converts it before sending it to the evaluation API.
@@ -86,7 +131,8 @@ Errors come back as `{ "error": { "code", "message" } }`.
 ## Dashboard: which field feeds which card
 
 Frontend: `const d = useDashboard()` (in `frontend/src/useDashboard.js`), then
-read `d.dashboard`. All fields below are inside `d.dashboard`.
+read `d.dashboard`. Sign-in lives in `frontend/src/useAuth.js`; the token is
+attached to every request by `frontend/src/api.js`. All fields below are inside `d.dashboard`.
 
 | Card in the design | Fields |
 |---|---|
@@ -157,7 +203,7 @@ the previous session, using run-throughs when there are any.
 - **Their own tempo and rhythm fields aren't used.** `timing.average_bpm` from the evaluation API didn't match the note times in our tests, and their `rhythm_score` is the share of notes not missed. Both are ignored, and this backend's own values are used instead.
 - **Partial takes are approximate.** Passage detection relies on the model marking unplayed bars as missing. It worked in our tests, but a passage that repeats a pattern from elsewhere in the piece could be placed in the wrong bars.
 - **Active time depends on the room.** It counts *sound*, so talking or other noise during practice counts as playing.
-- **History is local.** It's one SQLite file on the machine running the backend, with no user accounts yet.
+- **History lives in one SQLite file** on the machine running the backend; back it up.
 
 All thresholds are constants at the top of `analytics/tempo.py`,
 `analytics/audio.py`, `analytics/takes.py` and `analytics/ingest.py`.

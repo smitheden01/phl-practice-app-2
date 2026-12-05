@@ -2,9 +2,33 @@
 // Override the address with VITE_API_URL in frontend/.env if it moves.
 const API = import.meta.env.VITE_API_URL ?? "http://127.0.0.1:5000";
 
-async function request(path, options) {
-  const res = await fetch(`${API}${path}`, options);
+// The sign-in token is kept in the browser so people stay signed in between visits.
+const TOKEN_KEY = "practice_token";
+let token = null;
+try { token = localStorage.getItem(TOKEN_KEY); } catch { /* storage blocked: stay signed in for this tab only */ }
+
+export function getToken() {
+  return token;
+}
+
+function setToken(next) {
+  token = next;
+  try {
+    if (next) localStorage.setItem(TOKEN_KEY, next);
+    else localStorage.removeItem(TOKEN_KEY);
+  } catch { /* ignore */ }
+}
+
+async function request(path, options = {}) {
+  const headers = { ...(options.headers ?? {}) };
+  if (token) headers.Authorization = `Bearer ${token}`;
+  const res = await fetch(`${API}${path}`, { ...options, headers });
   const data = await res.json().catch(() => ({}));
+  if (res.status === 401 && data.error?.code === "NOT_SIGNED_IN" && token) {
+    // token expired or was revoked: tell the app to show the sign-in page
+    setToken(null);
+    window.dispatchEvent(new Event("practice:signed-out"));
+  }
   if (!res.ok) {
     const err = new Error(data.error?.message ?? `Request failed (${res.status})`);
     err.code = data.error?.code;
@@ -13,6 +37,35 @@ async function request(path, options) {
   }
   return data;
 }
+
+// ---------- accounts ----------
+
+async function sendCredentials(path, username, password) {
+  const data = await request(path, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ username, password }),
+  });
+  setToken(data.token);
+  return data.user;
+}
+
+export const signup = (username, password) => sendCredentials("/api/auth/signup", username, password);
+export const login = (username, password) => sendCredentials("/api/auth/login", username, password);
+
+export async function logout() {
+  try {
+    await request("/api/auth/logout", { method: "POST" });
+  } finally {
+    setToken(null);
+  }
+}
+
+export async function currentUser() {
+  return (await request("/api/auth/me")).user;
+}
+
+// ---------- practice ----------
 
 // [{ score_id, title, composer, section, reference_bpm, time_signature, difficulty, ... }]
 export async function getScores() {

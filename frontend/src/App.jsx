@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useDashboard } from './useDashboard'
 import { useRecorder } from './useRecorder'
+import { useAuth } from './useAuth'
 import odeToJoyImage from '../ode_to_joy.png'
 import './App.css'
 
@@ -29,7 +30,7 @@ function duration(minutes) {
   return { value: String(Math.round(minutes * 10) / 10), unit: 'min' }
 }
 
-function UploadPage({ scores, scoresError, onSubmit }) {
+function UploadPage({ scores, scoresError, onSubmit, user, onSignOut, onSongChange, hasResults, onViewResults }) {
   const [song, setSong] = useState('')
   const [file, setFile] = useState(null)
   const [fileError, setFileError] = useState('')
@@ -97,6 +98,12 @@ function UploadPage({ scores, scoresError, onSubmit }) {
         </header>
 
         <section className="rounded-2xl bg-white p-[clamp(1.25rem,4vw,3rem)] shadow-sm">
+          {user && (
+            <div className="flex flex-wrap items-center justify-end gap-x-3 pb-3 text-sm text-zinc-600">
+              <span>Signed in as <strong className="text-black">{user.username}</strong></span>
+              <button type="button" onClick={onSignOut} className="font-bold text-blue-900 underline">Sign out</button>
+            </div>
+          )}
           <h1 className="mb-2 text-[clamp(1.5rem,2.2vw,2.8rem)] font-bold">Start a practice session</h1>
           <p className="mb-8 text-sm text-zinc-600 sm:text-base">Choose the piece you played, then add your recording.</p>
 
@@ -104,7 +111,7 @@ function UploadPage({ scores, scoresError, onSubmit }) {
           <select
             id="song"
             value={song}
-            onChange={(event) => setSong(event.target.value)}
+            onChange={(event) => { setSong(event.target.value); onSongChange?.(event.target.value) }}
             className="mb-8 w-full rounded-lg border border-zinc-300 bg-white px-4 py-3 text-base text-black outline-none focus:border-blue-900 focus:ring-2 focus:ring-blue-900/20"
           >
             <option value="" disabled>Select a song</option>
@@ -208,6 +215,16 @@ function UploadPage({ scores, scoresError, onSubmit }) {
           >
             View results
           </button>
+          {song && hasResults && (
+            <button
+              type="button"
+              onClick={onViewResults}
+              disabled={recorder.recording}
+              className="mt-3 w-full rounded-lg border-2 border-blue-950 px-5 py-2.5 font-bold text-blue-950 transition hover:bg-blue-50 disabled:opacity-50 sm:ml-3 sm:mt-8 sm:w-auto"
+            >
+              View my latest results
+            </button>
+          )}
         </section>
       </div>
     </main>
@@ -335,12 +352,17 @@ function StatusPanel({ title, children }) {
   )
 }
 
-function App() {
+function PracticeApp({ user, onSignOut }) {
   const d = useDashboard()
   const [showResults, setShowResults] = useState(false)
 
   if (!showResults) {
     return <UploadPage
+      user={user}
+      onSignOut={onSignOut}
+      onSongChange={d.selectScore}
+      hasResults={!!d.dashboard}
+      onViewResults={() => setShowResults(true)}
       scores={d.scores}
       scoresError={d.scores.length === 0 && d.status === 'error' ? d.error : ''}
       onSubmit={(scoreId, file) => {
@@ -537,6 +559,79 @@ function App() {
       </div>
     </main>
   )
+}
+
+function SignInPage({ onSignIn }) {
+  const [creating, setCreating] = useState(false)
+  const [username, setUsername] = useState('')
+  const [password, setPassword] = useState('')
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+
+  async function submit(event) {
+    event.preventDefault()
+    setError('')
+    setBusy(true)
+    try {
+      await onSignIn(username.trim(), password, creating)
+    } catch (e) {
+      setError(e.message)
+      setBusy(false)
+    }
+  }
+
+  const input = 'w-full rounded-lg border border-zinc-300 bg-white px-4 py-3 text-base text-black outline-none focus:border-blue-900 focus:ring-2 focus:ring-blue-900/20'
+
+  return (
+    <main className="min-h-dvh w-full bg-blue-200 px-[3vw] py-[2vh] text-black">
+      <div className="mx-auto flex w-full max-w-md flex-col">
+        <header className="rounded-lg bg-sky-500 px-[3%] py-[3%] text-center text-[clamp(1.8rem,3vw,3.5rem)] font-bold text-white">
+          {creating ? 'Create an account' : 'Sign in'}
+        </header>
+        <form onSubmit={submit} className="flex flex-col gap-4 rounded-2xl bg-white p-[clamp(1.25rem,4vw,2.5rem)] text-left shadow-sm">
+          <span className="text-sm text-zinc-600 sm:text-base">
+            {creating
+              ? 'Pick a username and password. Your practice history is saved to your account.'
+              : 'Sign in to save your practice and compare with your earlier attempts.'}
+          </span>
+          <label className="flex flex-col gap-2 font-bold">
+            Username
+            <input className={input} value={username} onChange={(e) => setUsername(e.target.value)}
+              autoComplete="username" autoCapitalize="none" spellCheck={false} required />
+          </label>
+          <label className="flex flex-col gap-2 font-bold">
+            Password
+            <input className={input} type="password" value={password} onChange={(e) => setPassword(e.target.value)}
+              autoComplete={creating ? 'new-password' : 'current-password'} required />
+            {creating && <span className="text-xs font-normal text-zinc-500">The study team can see this password, so don't use one you use anywhere else.</span>}
+          </label>
+          {error && <span className="text-sm font-medium text-red-700" role="alert">{error}</span>}
+          <button
+            type="submit"
+            disabled={busy || !username.trim() || !password}
+            className="w-full rounded-lg bg-blue-950 px-5 py-3 font-bold text-white transition hover:bg-blue-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-950 disabled:cursor-not-allowed disabled:bg-zinc-400"
+          >
+            {busy ? 'One moment…' : creating ? 'Create account' : 'Sign in'}
+          </button>
+          <button type="button" onClick={() => { setCreating(!creating); setError('') }} className="text-sm font-bold text-blue-900 underline">
+            {creating ? 'Already have an account? Sign in' : 'New here? Create an account'}
+          </button>
+        </form>
+      </div>
+    </main>
+  )
+}
+
+function App() {
+  const auth = useAuth()
+  if (auth.status === 'checking') {
+    return <main className="flex min-h-dvh w-full items-center justify-center bg-blue-200 text-black">Loading…</main>
+  }
+  if (auth.status !== 'signed_in') {
+    return <SignInPage onSignIn={auth.signIn} />
+  }
+  // key: a different user gets a completely fresh page state
+  return <PracticeApp key={auth.user.id} user={auth.user} onSignOut={auth.signOut} />
 }
 
 export default App

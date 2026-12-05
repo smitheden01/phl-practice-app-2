@@ -1,5 +1,5 @@
 """
-what happens to one uploaded recording:
+ingest.py -- what happens to one uploaded recording:
 
   1. convert to WAV (so browser recordings in .webm work too)
   2. measure active playing time
@@ -31,7 +31,7 @@ def _plan(mode, act):
     return "take", [(0.0, act["duration_seconds"])]
 
 
-def process(upload_path: str, filename: str, score_id: str, mode: str = "auto") -> dict:
+def process(user_id: int, upload_path: str, filename: str, score_id: str, mode: str = "auto") -> dict:
     score_meta = eval_client.get_score(score_id)
     if score_meta is None:
         raise EvalError(f"Unknown score_id '{score_id}'.", 400, "UNKNOWN_SCORE")
@@ -74,11 +74,11 @@ def process(upload_path: str, filename: str, score_id: str, mode: str = "auto") 
     recorded_from = now - act["duration_seconds"]   # the upload arrives after the playing
     created = []
     with store.db() as conn:
-        session_id = store.session_for(conn, score_id, recorded_from)
+        session_id = store.session_for(conn, user_id, score_id, recorded_from)
         upload_id = store.add_upload(conn, session_id, now, filename, used_mode,
                                      act["duration_seconds"], act["active_seconds"])
         for start, end, summary in results:
-            take_id = store.add_take(conn, session_id, upload_id, score_id, recorded_from + start, summary)
+            take_id = store.add_take(conn, user_id, session_id, upload_id, score_id, recorded_from + start, summary)
             created.append({
                 "id": take_id, "kind": summary["kind"],
                 "start_bar": summary["attempt"].get("start_bar"), "end_bar": summary["attempt"].get("end_bar"),
