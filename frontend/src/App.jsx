@@ -1,5 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useDashboard } from './useDashboard'
+import { useRecorder } from './useRecorder'
 import odeToJoyImage from '../ode_to_joy.png'
 import './App.css'
 
@@ -32,6 +33,44 @@ function UploadPage({ scores, scoresError, onSubmit }) {
   const [song, setSong] = useState('')
   const [file, setFile] = useState(null)
   const [fileError, setFileError] = useState('')
+
+  // recording in the browser
+  const [mode, setMode] = useState('upload') // upload | record
+  const recorder = useRecorder()
+  const [recorded, setRecorded] = useState(null) // { file, url, seconds }
+  const [elapsed, setElapsed] = useState(0)
+  const [recError, setRecError] = useState('')
+  const startedAt = useRef(0)
+  const timer = useRef(null)
+  useEffect(() => () => clearInterval(timer.current), [])
+
+  async function startRecording() {
+    setRecError('')
+    try {
+      await recorder.start()
+    } catch {
+      setRecError('Microphone access was blocked. Allow it in your browser settings and try again.')
+      return
+    }
+    if (recorded) URL.revokeObjectURL(recorded.url)
+    setRecorded(null)
+    startedAt.current = Date.now()
+    setElapsed(0)
+    timer.current = setInterval(() => setElapsed((Date.now() - startedAt.current) / 1000), 250)
+  }
+
+  async function stopRecording() {
+    clearInterval(timer.current)
+    const { blob, filename } = await recorder.stop()
+    setRecorded({
+      file: new File([blob], filename, { type: blob.type }),
+      url: URL.createObjectURL(blob),
+      seconds: (Date.now() - startedAt.current) / 1000,
+    })
+  }
+
+  const clock = (sec) => `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, '0')}`
+  const take = mode === 'record' ? recorded?.file : file
 
   function chooseFile(selectedFile) {
     if (!selectedFile) return
@@ -75,7 +114,54 @@ function UploadPage({ scores, scoresError, onSubmit }) {
           </select>
           {scoresError && <p className="-mt-6 mb-6 text-sm font-medium text-red-700" role="alert">Couldn't load songs: {scoresError}</p>}
 
-          <p className="mb-2 font-bold">Recording file</p>
+          <p className="mb-2 font-bold">Recording</p>
+          <div className="mb-3 grid grid-cols-2 gap-1 rounded-lg bg-blue-50 p-1" role="tablist">
+            {[['upload', 'Upload a file'], ['record', 'Record now']].map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                aria-selected={mode === id}
+                disabled={recorder.recording}
+                onClick={() => setMode(id)}
+                className={`rounded-md py-2 text-sm font-bold transition ${mode === id ? 'bg-blue-950 text-white' : 'text-blue-950 hover:bg-blue-100'}`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          {mode === 'record' ? (
+            <div className="flex min-h-64 flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-blue-900/40 bg-blue-50 px-5 py-10 text-center">
+              {recorder.recording ? (
+                <>
+                  <button type="button" onClick={stopRecording} aria-label="Stop recording" className="flex h-16 w-16 animate-pulse items-center justify-center rounded-full bg-red-600 transition hover:bg-red-500">
+                    <span className="h-5 w-5 rounded-sm bg-white" />
+                  </button>
+                  <span className="font-bold">Recording · {clock(elapsed)}</span>
+                  <span className="text-sm text-zinc-600">Press stop when you're done.</span>
+                </>
+              ) : recorded ? (
+                <>
+                  <span className="font-bold">Recording ready · {clock(recorded.seconds)}</span>
+                  <audio controls src={recorded.url} className="w-full max-w-sm" />
+                  <button type="button" onClick={startRecording} className="text-sm font-bold text-blue-900 underline">
+                    Record again
+                  </button>
+                </>
+              ) : (
+                <>
+                  <button type="button" onClick={startRecording} aria-label="Start recording" className="flex h-16 w-16 items-center justify-center rounded-full bg-red-600 text-white transition hover:bg-red-500">
+                    <svg viewBox="0 0 24 24" className="h-7 w-7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                      <rect x="9" y="2" width="6" height="12" rx="3" /><path d="M5 10a7 7 0 0 0 14 0M12 17v4M8 21h8" />
+                    </svg>
+                  </button>
+                  <span className="font-bold">Press to start recording</span>
+                  <span className="text-sm text-zinc-600">Play the whole piece or just a section. A full practice session is fine too.</span>
+                </>
+              )}
+              {recError && <span className="text-sm font-medium text-red-700" role="alert">{recError}</span>}
+            </div>
+          ) : (
           <div>
             <div
               onDragOver={(event) => event.preventDefault()}
@@ -113,10 +199,11 @@ function UploadPage({ scores, scoresError, onSubmit }) {
             </div>
             {fileError && <p className="mt-3 text-sm font-medium text-red-700" role="alert">{fileError}</p>}
           </div>
+          )}
           <button
             type="button"
-            disabled={!song || !file}
-            onClick={() => onSubmit(song, file)}
+            disabled={!song || !take || recorder.recording}
+            onClick={() => onSubmit(song, take)}
             className="mt-8 w-full rounded-lg bg-blue-950 px-5 py-3 font-bold text-white transition hover:bg-blue-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-950 disabled:cursor-not-allowed disabled:bg-zinc-400 sm:w-auto"
           >
             View results
