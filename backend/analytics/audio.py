@@ -1,6 +1,5 @@
 """
-active playing detection and splitting a long
-practice recording into individual takes.
+active playing detection and splitting a long practice recording into individual takes.
 """
 from __future__ import annotations
 

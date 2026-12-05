@@ -1,14 +1,5 @@
 """
-app.py -- the app's backend. Sits between the frontend and the evaluation API:
-
-    frontend  ->  this Flask app (:5000)  ->  evaluation API (:8000, api.py)
-
-The evaluation API grades one recording against one score. This app adds what
-the dashboard needs on top: tempo curve, rushing/dragging, rhythm, active
-playing, practice history and session-to-session comparisons. Each participant
-has an account, and only ever sees their own history.
-
-Run:  python app.py          (the evaluation API must be running too)
+the app's backend.
 """
 import os
 import sqlite3
@@ -118,14 +109,6 @@ def scores():
 @app.post("/api/takes")
 @require_user
 def create_take():
-    """Upload a recording.
-
-    form fields:
-      file      -- any audio the browser or a phone produces (webm, m4a, mp3, wav, ...)
-      score_id  -- e.g. "ode_melody" (see GET /api/scores)
-      mode      -- "take" (one attempt), "session" (a long practice recording to split
-                   into attempts) or "auto" (default: decide from length and pauses)
-    """
     f = request.files.get("file")
     score_id = request.form.get("score_id")
     mode = request.form.get("mode", "auto")
@@ -180,7 +163,6 @@ def clear_history(score_id):
     return jsonify({"status": "deleted"})
 
 
-# ---------- the website ----------
 # After `npm run build` in frontend/, the built site is in frontend/dist and is
 # served from here, so the whole app lives at one address (handy for ngrok).
 

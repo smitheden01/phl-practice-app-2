@@ -12,7 +12,7 @@ set -euo pipefail
 REPO="$(cd "$(dirname "$0")" && pwd)"
 EVAL_DIR="${EVAL_DIR:-$HOME/Desktop/cadence-api}"   # the other team's repo (branch shreema-hmm)
 EVAL_PORT="${EVAL_PORT:-8001}"
-APP_PORT="${APP_PORT:-5000}"
+APP_PORT="${APP_PORT:-5050}"
 LOGS="$REPO/logs"
 mkdir -p "$LOGS"
 
@@ -64,4 +64,4 @@ echo "Public: the https://… 'Forwarding' address ngrok shows below. Send that 
 echo "Keep this window open and the laptop awake (caffeinate runs while this is open). Ctrl+C stops everything."
 echo
 command -v caffeinate >/dev/null && { caffeinate -dims -w $$ & PIDS+=($!); }   # macOS: don't sleep while running
-ngrok http "$APP_PORT"
+ngrok http "127.0.0.1:$APP_PORT"

@@ -1,16 +1,4 @@
-"""
-store.py -- accounts and practice history in a local SQLite file (backend/data/cadence.db).
 
-Every session and take belongs to one user, so each person only ever sees and
-compares against their own practice. Tables:
-  users       -- username + password (plain text, so the study team can look it up)
-  auth_tokens -- sign-in tokens; one per signed-in browser, until sign-out
-  sessions -- one practice session of one piece. Uploads less than
-              SESSION_GAP_MINUTES apart belong to the same session.
-  uploads  -- one uploaded/recorded file (its length and active playing time).
-  takes    -- one evaluated attempt at the piece. A long practice recording
-              becomes several takes from one upload.
-"""
 from __future__ import annotations
 
 import json
