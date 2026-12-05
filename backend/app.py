@@ -15,7 +15,7 @@ import sqlite3
 import tempfile
 from functools import wraps
 
-from flask import Flask, g, jsonify, request
+from flask import Flask, g, jsonify, request, send_from_directory
 from flask_cors import CORS
 
 from analytics import dashboard, eval_client, ingest, store
@@ -180,9 +180,30 @@ def clear_history(score_id):
     return jsonify({"status": "deleted"})
 
 
+# ---------- the website ----------
+# After `npm run build` in frontend/, the built site is in frontend/dist and is
+# served from here, so the whole app lives at one address (handy for ngrok).
+
+FRONTEND_DIST = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "frontend", "dist"))
+
+
+@app.get("/", defaults={"path": ""})
+@app.get("/<path:path>")
+def website(path):
+    if path.startswith("api/"):
+        return error(404, "NOT_FOUND", "No such API route.")
+    if path and os.path.isfile(os.path.join(FRONTEND_DIST, path)):
+        return send_from_directory(FRONTEND_DIST, path)
+    if os.path.isfile(os.path.join(FRONTEND_DIST, "index.html")):
+        return send_from_directory(FRONTEND_DIST, "index.html")
+    return "The website isn't built yet. Run: cd frontend && npm run build", 404
+
+
 if __name__ == "__main__":
     # HOST=0.0.0.0 makes the server reachable from other computers (the pilot).
     # Debug mode lets anyone who can reach the server run code on it, so it is
     # only switched on when the server is private to this computer.
+    # FLASK_DEBUG=0 when the app is public (start.sh sets it for the ngrok link).
     host = os.getenv("HOST", "127.0.0.1")
-    app.run(host=host, port=int(os.getenv("PORT", "5000")), debug=host in ("127.0.0.1", "localhost"))
+    debug = host in ("127.0.0.1", "localhost") and os.getenv("FLASK_DEBUG", "1") != "0"
+    app.run(host=host, port=int(os.getenv("PORT", "5000")), debug=debug)

@@ -1,6 +1,8 @@
 // Talks to the app's Flask backend (backend/app.py).
-// Override the address with VITE_API_URL in frontend/.env if it moves.
-const API = import.meta.env.VITE_API_URL ?? "http://127.0.0.1:5000";
+// While developing (npm run dev) that's http://127.0.0.1:5000. In the built site
+// the backend serves the page itself, so requests go to the same address.
+// Override with VITE_API_URL in frontend/.env if the backend lives elsewhere.
+const API = import.meta.env.VITE_API_URL ?? (import.meta.env.DEV ? "http://127.0.0.1:5000" : "");
 
 // The sign-in token is kept in the browser so people stay signed in between visits.
 const TOKEN_KEY = "practice_token";

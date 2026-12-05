@@ -1,11 +1,6 @@
 """
-audio conversion, "active playing" detection and splitting a long
+active playing detection and splitting a long
 practice recording into individual takes.
-
-Active playing: the recording is cut into 50 ms frames and each frame's
-loudness is compared to the loudest parts of the recording. Frames within
-35 dB of the loud parts count as sound; pauses shorter than SPLIT_GAP_SECONDS
-are treated as part of the playing (rests, breaths), longer pauses are idle.
 """
 from __future__ import annotations
 

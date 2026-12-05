@@ -1,11 +1,4 @@
 """
-tempo.py -- tempo curve, rushing/dragging, stability and rhythm from note onsets.
-
-Input is the `events` list returned by the evaluation API: one entry per score
-note with `start_beat` (position in the score, in beats) and `start_seconds`
-(when the player actually played it). Missing notes have no time and are
-skipped.
-
 The idea: if notes at beats 4 and 6 were played 1.0 s apart, the player was
 going 2 beats per second = 120 BPM there. Doing this over a short sliding
 window gives a tempo curve; comparing the curve to the player's own typical
@@ -16,11 +9,9 @@ from __future__ import annotations
 
 import statistics
 
-# A bar is "rushing" when it is this much faster than the player's own typical
-# tempo in the take (and "dragging" when this much slower).
+# A bar is "rushing" when it is this much faster than the player's own typical tempo in the take (and "dragging" when this much slower).
 DRIFT_THRESHOLD = 0.10
-# A note is "on time" when it lands within this fraction of a beat of where its
-# neighbours say it should be (but never stricter than ON_TIME_MIN_SECONDS).
+# A note is "on time" when it lands within this fraction of a beat of where its neighbours say it should be (but never stricter than ON_TIME_MIN_SECONDS).
 ON_TIME_BEAT_FRACTION = 0.15
 ON_TIME_MIN_SECONDS = 0.05
 

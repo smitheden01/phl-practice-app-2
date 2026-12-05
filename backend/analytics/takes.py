@@ -1,12 +1,7 @@
 """
-takes.py -- turn one evaluation API result into a "take summary": what was
+turn one evaluation API result into a "take summary": what was
 attempted (full run-through or a passage), pitch accuracy over what was
 attempted, tempo, rhythm and per-bar errors.
-
-Why "what was attempted" matters: the model always aligns the recording to the
-WHOLE score. If the student only practised bars 1-2, bars 3-4 come back as
-"missing" -- they weren't missed, they weren't attempted. So we find the
-longest stretch of the score that was actually played and grade that.
 """
 from __future__ import annotations
 
