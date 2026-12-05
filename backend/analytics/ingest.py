@@ -1,5 +1,5 @@
 """
-ingest.py -- what happens to one uploaded recording:
+what happens to one uploaded recording:
 
   1. convert to WAV (so browser recordings in .webm work too)
   2. measure active playing time

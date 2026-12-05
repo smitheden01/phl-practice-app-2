@@ -1,5 +1,5 @@
 """
-audio.py -- audio conversion, "active playing" detection and splitting a long
+audio conversion, "active playing" detection and splitting a long
 practice recording into individual takes.
 
 Active playing: the recording is cut into 50 ms frames and each frame's

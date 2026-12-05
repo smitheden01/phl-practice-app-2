@@ -1,5 +1,5 @@
 """
-dashboard.py -- assemble everything the results dashboard shows, one key per
+assembles everything the results dashboard shows, one key per
 card, from the stored takes of one piece.
 """
 from __future__ import annotations

@@ -1,5 +1,5 @@
 """
-eval_client.py -- talks to the evaluation API (Shreema's FastAPI service, api.py
+talks to the evaluation API (Shreema's FastAPI service, api.py
 on the shreema-hmm branch). This file is the only place that knows its URL and
 response format.
 """
