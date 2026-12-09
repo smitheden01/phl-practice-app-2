@@ -10,9 +10,9 @@ Our backend (Flask, backend/app.py :5000)          ← this folder
    │  converts audio, splits long recordings, measures active playing,
    │  calculates tempo / rushing / rhythm, saves history, builds the dashboard
    ▼
-Evaluation API (FastAPI, api.py :8000)             ← Shreema's team, branch shreema-hmm
+Evaluation model (stft_hmm_v3, ui/server.py :8001)  ← the other team's repo, branch shreema-hmm
       grades ONE recording against ONE score: which notes were ok / wrong / missing,
-      and when each note was played
+      late, held too long or extra, and when each note was played
 ```
 
 The evaluation API stays unchanged and is used as-is. It answers "which notes
@@ -25,9 +25,9 @@ progress) is calculated here.
 Three terminals:
 
 ```bash
-# 1. evaluation API (their repo, branch shreema-hmm)
-cd cadence-api
-python -m uvicorn api:app --port 8001
+# 1. evaluation model (their repo, branch shreema-hmm, cloned to ~/Desktop/cadence-v3)
+cd cadence-v3
+python ui/server.py --port 8001
 
 # 2. our backend
 cd phl-practice-app-2/backend
@@ -59,7 +59,8 @@ Settings (environment variables, all optional):
 | File | Job |
 |---|---|
 | `app.py` | HTTP routes |
-| `analytics/eval_client.py` | the only code that talks to the evaluation API |
+| `analytics/eval_client.py` | the only code that talks to the evaluation model; translates its results |
+| `scores/*.toml` | our own pieces (e.g. the 16-bar `ode_to_joy.toml` participants play); listed first |
 | `analytics/audio.py` | convert to WAV, detect playing vs silence, cut long recordings into takes |
 | `analytics/ingest.py` | what happens to one upload, start to finish |
 | `analytics/takes.py` | one evaluated take → summary (run-through or passage, accuracy, tempo, rhythm, errors per bar) |
@@ -69,6 +70,17 @@ Settings (environment variables, all optional):
 | `analytics/dashboard.py` | builds the dashboard JSON, one key per card |
 | `tests/test_tempo.py` | checks the tempo maths on synthetic recordings |
 | `docs/sample_dashboard.json` | a real dashboard response, for building the UI without running anything |
+
+## Pieces
+
+The piece list is our own scores (`backend/scores/*.toml`) followed by the
+model's built-in pieces (its practice drills are hidden). A score file lists
+each note as `[pitch, beats]`; a tied note is one longer note. The model grades
+against exactly these notes, so they must match the sheet music participants
+read: same key, same octave. After adding or editing a score, restart the
+backend (the piece list is cached for 5 minutes).
+
+Pieces that start with a pickup note show the pickup as part of bar 1.
 
 ## Accounts
 

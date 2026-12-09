@@ -4,15 +4,15 @@
 #   conda activate piano
 #   ./start.sh
 #
-# Starts the evaluation API, builds the website, starts the backend, then opens
+# Starts the evaluation model (v3), builds the website, starts the backend, then opens
 # the ngrok tunnel and shows the public https://… link. Ctrl+C stops everything.
 # Logs are in logs/.
 set -euo pipefail
 
 REPO="$(cd "$(dirname "$0")" && pwd)"
-EVAL_DIR="${EVAL_DIR:-$HOME/Desktop/cadence-api}"   # the other team's repo (branch shreema-hmm)
+EVAL_DIR="${EVAL_DIR:-$HOME/Desktop/cadence-v3}"    # the other team's repo, branch shreema-hmm (stft_hmm_v3)
 EVAL_PORT="${EVAL_PORT:-8001}"
-APP_PORT="${APP_PORT:-5050}"
+APP_PORT="${APP_PORT:-5050}"   # not 5000: macOS AirPlay uses it
 LOGS="$REPO/logs"
 mkdir -p "$LOGS"
 
@@ -26,7 +26,7 @@ fail() { echo "✗ $*" >&2; exit 1; }
 command -v ffmpeg >/dev/null || fail "ffmpeg not found. Run: conda install -c conda-forge ffmpeg -y"
 command -v npm >/dev/null    || fail "npm not found. Install Node.js from nodejs.org"
 command -v ngrok >/dev/null  || fail "ngrok not found. Install it (brew install ngrok) and run: ngrok config add-authtoken <your token>"
-[ -f "$EVAL_DIR/api.py" ]    || fail "Evaluation API not found in $EVAL_DIR. Set EVAL_DIR=/path/to/cadence-api"
+[ -f "$EVAL_DIR/ui/server.py" ] || fail "v3 model not found in $EVAL_DIR. Clone it: git clone -b shreema-hmm https://github.com/thomaschin35/automatic-piano-evaluation-hmm.git $EVAL_DIR"
 
 PIDS=()
 cleanup() {
@@ -48,10 +48,10 @@ echo "Building the website…"
   || { echo "✗ Website build failed:"; tail -n 20 "$LOGS/build.log"; exit 1; }
 echo "✓ Website built"
 
-echo "Starting the evaluation API…"
-(cd "$EVAL_DIR" && exec "$PY" -m uvicorn api:app --port "$EVAL_PORT") > "$LOGS/eval_api.log" 2>&1 &
+echo "Starting the evaluation model (v3)…"
+(cd "$EVAL_DIR" && exec "$PY" ui/server.py --port "$EVAL_PORT") > "$LOGS/eval_model.log" 2>&1 &
 PIDS+=($!)
-wait_for "http://127.0.0.1:$EVAL_PORT/health" "Evaluation API" "$LOGS/eval_api.log"
+wait_for "http://127.0.0.1:$EVAL_PORT/api/pieces" "Evaluation model" "$LOGS/eval_model.log"
 
 echo "Starting the backend…"
 (cd "$REPO/backend" && EVAL_API_URL="http://127.0.0.1:$EVAL_PORT" FLASK_DEBUG=0 PORT="$APP_PORT" exec "$PY" app.py) > "$LOGS/backend.log" 2>&1 &

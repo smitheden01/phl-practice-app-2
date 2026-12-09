@@ -1,0 +1,32 @@
+# Ode to Joy, melody (C major, C hand position), from the pilot sheet music
+# ("Ode to Joy", Ludwig van Beethoven, arrangement Music-for-Music-Teachers.com).
+# Each note is [pitch, length in beats]. Graded by the v3 model exactly as written
+# here: same notes, same octave (C4 = middle C).
+name = "ode_to_joy"
+title = "Ode to Joy"
+time_signature = [4, 4]
+bpm = 100
+
+[hands]
+RH = [
+  # line 1 (m. 1-4)
+  ["E4", 1], ["E4", 1], ["F4", 1], ["G4", 1],
+  ["G4", 1], ["F4", 1], ["E4", 1], ["D4", 1],
+  ["C4", 1], ["C4", 1], ["D4", 1], ["E4", 1],
+  ["E4", 1], ["D4", 1], ["D4", 2],
+  # line 2 (m. 5-8)
+  ["E4", 1], ["E4", 1], ["F4", 1], ["G4", 1],
+  ["G4", 1], ["F4", 1], ["E4", 1], ["D4", 1],
+  ["C4", 1], ["C4", 1], ["D4", 1], ["E4", 1],
+  ["D4", 1], ["C4", 1], ["C4", 2],
+  # line 3 (m. 9-12)
+  ["D4", 1], ["D4", 1], ["E4", 1], ["C4", 1],
+  ["D4", 1], ["F4", 1], ["E4", 1], ["C4", 1],
+  ["D4", 1], ["F4", 1], ["E4", 1], ["D4", 1],
+  ["C4", 1], ["D4", 1], ["G4", 2],
+  # line 4 (m. 13-16)
+  ["E4", 1], ["E4", 1], ["F4", 1], ["G4", 1],
+  ["G4", 1], ["F4", 1], ["E4", 1], ["D4", 1],
+  ["C4", 1], ["C4", 1], ["D4", 1], ["E4", 1],
+  ["D4", 1], ["C4", 1], ["C4", 2],
+]

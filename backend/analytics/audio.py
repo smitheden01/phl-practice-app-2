@@ -58,7 +58,6 @@ def activity(y: np.ndarray, sr: int) -> dict:
     loud = np.percentile(db, 99)
     sound = db > max(ABSOLUTE_FLOOR_DB, loud - RELATIVE_DB)
 
-    # drop tiny blips, then bridge short pauses
     for s, e in _runs(sound):
         if (e - s) * FRAME_SECONDS < MIN_BLIP_SECONDS:
             sound[s:e] = False

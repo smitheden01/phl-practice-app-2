@@ -1,7 +1,12 @@
 """
-turn one evaluation API result into a "take summary": what was
+takes.py -- turn one evaluation API result into a "take summary": what was
 attempted (full run-through or a passage), pitch accuracy over what was
 attempted, tempo, rhythm and per-bar errors.
+
+Why "what was attempted" matters: the model always aligns the recording to the
+WHOLE score. If the student only practised bars 1-2, bars 3-4 come back as
+"missing" -- they weren't missed, they weren't attempted. So we find the
+longest stretch of the score that was actually played and grade that.
 """
 from __future__ import annotations
 
@@ -86,10 +91,17 @@ def summarize(result: dict, score_meta: dict | None) -> dict:
 
     bar_errors = {}
     for e in window:
-        be = bar_errors.setdefault(e["bar"], {"bar": e["bar"], "notes": 0, "wrong": 0, "missing": 0})
+        be = bar_errors.setdefault(e["bar"], {"bar": e["bar"], "notes": 0, "wrong": 0, "missing": 0, "extra": 0})
         be["notes"] += 1
         if e["status"] in ("wrong", "missing"):
             be[e["status"]] += 1
+
+    # extra notes: the model says which score note each one came after
+    bar_of_note = {e["note_id"]: e["bar"] for e in window}
+    for x in result.get("extras", []):
+        bar = bar_of_note.get(x.get("after_note"))
+        if bar in bar_errors:
+            bar_errors[bar]["extra"] += 1
 
     tempo = analyze_tempo(window, bpb, target) if window else None
     rhythm = analyze_rhythm(window, bpb) if window else None

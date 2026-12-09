@@ -1,5 +1,6 @@
 """
-everything the dashboard needs
+dashboard.py -- assemble everything the results dashboard shows, one key per
+card, from the stored takes of one piece.
 """
 from __future__ import annotations
 
@@ -30,10 +31,12 @@ def _merge_bars(items):
             last["end_bar"] = it["bar"]
             last["wrong"] += it["wrong"]
             last["missing"] += it["missing"]
+            last["extra"] += it.get("extra", 0)
             last["notes"] += it["notes"]
         else:
             merged.append({"label": it["label"], "start_bar": it["bar"], "end_bar": it["bar"],
-                           "wrong": it["wrong"], "missing": it["missing"], "notes": it["notes"]})
+                           "wrong": it["wrong"], "missing": it["missing"], "extra": it.get("extra", 0),
+                           "notes": it["notes"]})
     return merged
 
 
@@ -51,17 +54,21 @@ def problem_areas(summary, limit=3):
 
     pitch_bars = []
     for b in summary.get("bar_errors", []):
-        if b["wrong"] or b["missing"]:
-            label = ("Wrong notes" if not b["missing"] else "Missed notes" if not b["wrong"]
-                     else "Wrong & missed notes")
-            pitch_bars.append({**b, "label": label})
+        kinds = [k for k in ("wrong", "missing", "extra") if b.get(k)]
+        if kinds:
+            label = {("wrong",): "Wrong notes", ("missing",): "Missed notes", ("extra",): "Extra notes"}.get(
+                tuple(kinds), "Wrong & missed notes" if "extra" not in kinds else "Note mistakes")
+            pitch_bars.append({**b, "extra": b.get("extra", 0), "label": label})
     for m in _merge_bars(pitch_bars):
         errors = m["wrong"] + m["missing"]
+        parts = [f"{errors} of {m['notes']} notes"] if errors else []
+        if m["extra"]:
+            parts.append(f"{m['extra']} extra note{'s' if m['extra'] > 1 else ''}")
         areas.append({
             "type": "pitch", "label": m["label"], "start_bar": m["start_bar"], "end_bar": m["end_bar"],
             "text": _bar_text(m["start_bar"], m["end_bar"]),
-            "detail": f"{errors} of {m['notes']} notes",
-            "severity": round(errors / m["notes"], 2),
+            "detail": ", ".join(parts),
+            "severity": round(min(1.0, (errors + m["extra"]) / m["notes"]), 2),
         })
 
     rhythm_bars = {}

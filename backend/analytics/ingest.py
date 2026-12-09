@@ -1,9 +1,10 @@
 """
+ingest.py -- what happens to one uploaded recording:
 
-explanation of what's happening
-  1. converts to WAV 
-  2. measures active playing time
-  3. a single take is sent, or split up based on length
+  1. convert to WAV (so browser recordings in .webm work too)
+  2. measure active playing time
+  3. a single take is sent as-is; a long practice recording is split at
+     pauses into separate takes
   4. each take is evaluated by the evaluation API and summarized
   5. everything is saved to the practice history
 """
