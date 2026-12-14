@@ -1,23 +1,15 @@
-"""
-The idea: if notes at beats 4 and 6 were played 1.0 s apart, the player was
-going 2 beats per second = 120 BPM there. Doing this over a short sliding
-window gives a tempo curve; comparing the curve to the player's own typical
-tempo finds rushing and dragging; comparing each note to the beat grid of its
-neighbours finds notes that were early or late.
-"""
+
 from __future__ import annotations
 
 import statistics
 
-# A bar is "rushing" when it is this much faster than the player's own typical tempo in the take (and "dragging" when this much slower).
 DRIFT_THRESHOLD = 0.10
-# A note is "on time" when it lands within this fraction of a beat of where its neighbours say it should be (but never stricter than ON_TIME_MIN_SECONDS).
 ON_TIME_BEAT_FRACTION = 0.15
 ON_TIME_MIN_SECONDS = 0.05
 
 
 def _fit(points):
-    """Least-squares line time = a + s * beat. Returns (a, s) or None."""
+  
     n = len(points)
     if n < 2:
         return None
@@ -31,11 +23,7 @@ def _fit(points):
 
 
 def anchors(events):
-    """One (beat, seconds) point per score position that was actually played.
-
-    Chord notes share a beat, so their times are merged. Points that go
-    backwards in time (an alignment glitch) are dropped.
-    """
+   
     by_beat: dict[float, list[float]] = {}
     for e in events:
         if e.get("status") == "missing" or e.get("start_seconds") is None:
@@ -56,11 +44,6 @@ def _window(points, center, half, exclude_center=False):
 
 
 def _local_fit(points, center, beats_per_bar, exclude_center=False, min_points=3, both_sides=False):
-    """Fit over half a bar each side; widen to a full bar each side if too sparse.
-
-    both_sides=True only fits when there are notes before AND after `center`, so
-    a note is never judged against a beat grid extrapolated from one side.
-    """
     for half in (beats_per_bar / 2, beats_per_bar):
         win = _window(points, center, half, exclude_center)
         if both_sides and not (any(b < center for b, _ in win) and any(b > center for b, _ in win)):
@@ -77,7 +60,6 @@ def _bar_of(beat, beats_per_bar):
 
 
 def _regions(bars, kind):
-    """Merge consecutive bars with the same status into ranges."""
     regions, current = [], None
     for b in bars:
         if b["status"] == kind:
@@ -96,10 +78,6 @@ def _regions(bars, kind):
 
 
 def analyze_tempo(events, beats_per_bar=4, target_bpm=None):
-    """Tempo curve, per-bar tempo, rushing/dragging regions and stability.
-
-    Returns None when too few notes were played to measure tempo.
-    """
     points = anchors(events)
     if len(points) < 3:
         return None
@@ -115,14 +93,11 @@ def analyze_tempo(events, beats_per_bar=4, target_bpm=None):
     bpms = [c["bpm"] for c in curve]
     typical = statistics.median(bpms)
 
-    # Per-bar tempo: fit over the bar's notes plus the next bar's downbeat,
-    # so the bar's last beat is included.
     last_bar = _bar_of(points[-1][0], beats_per_bar)
     bars = []
     for bar in range(1, last_bar + 1):
         start, end = (bar - 1) * beats_per_bar, bar * beats_per_bar
         in_bar = [p for p in points if start - 1e-9 <= p[0] <= end + 1e-9]
-        # need at least 3 notes covering half a bar, or one stray gap dominates
         enough = len(in_bar) >= 3 and in_bar[-1][0] - in_bar[0][0] >= beats_per_bar / 2
         fit = _fit(in_bar) if enough else None
         if not fit or fit[1] <= 0:
@@ -145,7 +120,7 @@ def analyze_tempo(events, beats_per_bar=4, target_bpm=None):
 
     mean = statistics.fmean(bpms)
     cv = statistics.pstdev(bpms) / mean if len(bpms) > 1 else 0.0
-    # cv 0.0 -> 100, cv 0.04 -> 90, cv 0.2 -> 50, cv >= 0.4 -> 0
+    
     stability = round(max(0.0, min(100.0, 100 * (1 - 2.5 * cv))))
 
     if regions and regions[0]["type"] == "rushing":
@@ -173,12 +148,7 @@ def analyze_tempo(events, beats_per_bar=4, target_bpm=None):
 
 
 def analyze_rhythm(events, beats_per_bar=4):
-    """Was each note on time relative to the beat grid set by its neighbours?
-
-    Each note is checked against a line fitted through nearby notes (not
-    including itself), so a gradual tempo change is not punished but a single
-    hurried or hesitant note is.
-    """
+   
     points = anchors(events)
     timing_by_beat = {}
     for beat, t in points:

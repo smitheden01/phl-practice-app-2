@@ -1,16 +1,4 @@
-"""
-store.py -- accounts and practice history in a local SQLite file (backend/data/cadence.db).
 
-Every session and take belongs to one user, so each person only ever sees and
-compares against their own practice. Tables:
-  users       -- username + password (plain text, so the study team can look it up)
-  auth_tokens -- sign-in tokens; one per signed-in browser, until sign-out
-  sessions -- one practice session of one piece. Uploads less than
-              SESSION_GAP_MINUTES apart belong to the same session.
-  uploads  -- one uploaded/recorded file (its length and active playing time).
-  takes    -- one evaluated attempt at the piece. A long practice recording
-              becomes several takes from one upload.
-"""
 from __future__ import annotations
 
 import json
@@ -69,7 +57,7 @@ CREATE TABLE IF NOT EXISTS takes (
 CREATE INDEX IF NOT EXISTS takes_score ON takes(score_id, created_at);
 """
 
-# columns added after the first version; added to older database files automatically
+
 MIGRATIONS = [("sessions", "user_id", "INTEGER REFERENCES users(id)"),
               ("takes", "user_id", "INTEGER REFERENCES users(id)")]
 
@@ -102,8 +90,7 @@ def db():
 
 
 def session_for(conn, user_id: int, score_id: str, recorded_from: float) -> int:
-    """This user's session for this recording. `recorded_from` is when playing started
-    (upload time minus the recording's length)."""
+   
     row = conn.execute(
         "SELECT id, last_at FROM sessions WHERE user_id = ? AND score_id = ? ORDER BY last_at DESC LIMIT 1",
         (user_id, score_id),
@@ -171,10 +158,8 @@ def delete_score_history(conn, user_id: int, score_id: str) -> None:
         conn.execute("DELETE FROM sessions WHERE id = ?", (sid,))
 
 
-# ---------- accounts ----------
 
 def create_user(conn, username: str, password: str) -> dict:
-    """Raises sqlite3.IntegrityError if the username is taken (any letter case)."""
     uid = conn.execute(
         "INSERT INTO users (username, password, created_at) VALUES (?, ?, ?)",
         (username, password, time.time()),

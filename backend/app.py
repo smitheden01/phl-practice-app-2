@@ -1,15 +1,4 @@
-"""
-app.py -- the app's backend. Sits between the frontend and the evaluation API:
 
-    frontend  ->  this Flask app (:5000)  ->  evaluation API (:8000, api.py)
-
-The evaluation API grades one recording against one score. This app adds what
-the dashboard needs on top: tempo curve, rushing/dragging, rhythm, active
-playing, practice history and session-to-session comparisons. Each participant
-has an account, and only ever sees their own history.
-
-Run:  python app.py          (the evaluation API must be running too)
-"""
 import os
 import sqlite3
 import tempfile
@@ -22,7 +11,7 @@ from analytics import dashboard, eval_client, ingest, store
 from analytics.eval_client import EvalError
 
 app = Flask(__name__)
-app.config["MAX_CONTENT_LENGTH"] = 200 * 1024 * 1024   # long practice recordings
+app.config["MAX_CONTENT_LENGTH"] = 200 * 1024 * 1024  
 CORS(app)
 
 
@@ -40,10 +29,8 @@ def too_large(_):
     return error(413, "FILE_TOO_LARGE", "Recording is larger than 200 MB.")
 
 
-# ---------- accounts ----------
 
 def require_user(view):
-    """Only signed-in users; puts the user in g.user. Send 'Authorization: Bearer <token>'."""
     @wraps(view)
     def wrapped(*args, **kwargs):
         header = request.headers.get("Authorization", "")
@@ -103,7 +90,6 @@ def me():
     return jsonify({"user": {"id": g.user["id"], "username": g.user["username"]}})
 
 
-# ---------- practice ----------
 
 @app.get("/api/health")
 def health():
@@ -118,14 +104,6 @@ def scores():
 @app.post("/api/takes")
 @require_user
 def create_take():
-    """Upload a recording.
-
-    form fields:
-      file      -- any audio the browser or a phone produces (webm, m4a, mp3, wav, ...)
-      score_id  -- e.g. "ode_melody" (see GET /api/scores)
-      mode      -- "take" (one attempt), "session" (a long practice recording to split
-                   into attempts) or "auto" (default: decide from length and pauses)
-    """
     f = request.files.get("file")
     score_id = request.form.get("score_id")
     mode = request.form.get("mode", "auto")
@@ -148,7 +126,6 @@ def create_take():
 @app.get("/api/dashboard/<score_id>")
 @require_user
 def get_dashboard(score_id):
-    """Everything the results page shows. ?take_id=N shows an older take."""
     meta = eval_client.get_score(score_id)
     if meta is None:
         return error(404, "UNKNOWN_SCORE", f"Unknown score_id '{score_id}'.")
@@ -174,15 +151,11 @@ def list_takes():
 @app.delete("/api/history/<score_id>")
 @require_user
 def clear_history(score_id):
-    """Wipe your own saved practice for one piece."""
     with store.db() as conn:
         store.delete_score_history(conn, g.user["id"], score_id)
     return jsonify({"status": "deleted"})
 
 
-# ---------- the website ----------
-# After `npm run build` in frontend/, the built site is in frontend/dist and is
-# served from here, so the whole app lives at one address (handy for ngrok).
 
 FRONTEND_DIST = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "frontend", "dist"))
 
@@ -200,10 +173,6 @@ def website(path):
 
 
 if __name__ == "__main__":
-    # HOST=0.0.0.0 makes the server reachable from other computers (the pilot).
-    # Debug mode lets anyone who can reach the server run code on it, so it is
-    # only switched on when the server is private to this computer.
-    # FLASK_DEBUG=0 when the app is public (start.sh sets it for the ngrok link).
     host = os.getenv("HOST", "127.0.0.1")
     debug = host in ("127.0.0.1", "localhost") and os.getenv("FLASK_DEBUG", "1") != "0"
     app.run(host=host, port=int(os.getenv("PORT", "5000")), debug=debug)

@@ -1,13 +1,3 @@
-"""
-ingest.py -- what happens to one uploaded recording:
-
-  1. convert to WAV (so browser recordings in .webm work too)
-  2. measure active playing time
-  3. a single take is sent as-is; a long practice recording is split at
-     pauses into separate takes
-  4. each take is evaluated by the evaluation API and summarized
-  5. everything is saved to the practice history
-"""
 from __future__ import annotations
 
 import os
@@ -18,7 +8,7 @@ import time
 from . import audio, eval_client, store, takes
 from .eval_client import EvalError
 
-AUTO_SESSION_SECONDS = 45   # in "auto" mode, longer recordings with pauses are split into takes
+AUTO_SESSION_SECONDS = 45   
 MAX_TAKES_PER_UPLOAD = 60
 
 
@@ -64,14 +54,14 @@ def process(user_id: int, upload_path: str, filename: str, score_id: str, mode: 
             except EvalError as exc:
                 if exc.status == 503 or used_mode == "take":
                     raise
-                continue   # one unusable segment in a long session shouldn't sink the rest
+                continue  
             results.append((start, end, takes.summarize(result, score_meta)))
 
     if not results:
         raise EvalError("None of the playing in this recording matched the piece.", 400, "NO_TAKES")
 
     now = time.time()
-    recorded_from = now - act["duration_seconds"]   # the upload arrives after the playing
+    recorded_from = now - act["duration_seconds"]   
     created = []
     with store.db() as conn:
         session_id = store.session_for(conn, user_id, score_id, recorded_from)

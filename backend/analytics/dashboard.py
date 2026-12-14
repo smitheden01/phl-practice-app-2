@@ -1,11 +1,5 @@
-"""
-dashboard.py -- assemble everything the results dashboard shows, one key per
-card, from the stored takes of one piece.
-"""
 from __future__ import annotations
-
 import statistics
-
 from . import store
 
 
@@ -23,7 +17,6 @@ def _same_attempt(t, ref):
 
 
 def _merge_bars(items):
-    """Merge consecutive bars with the same label into ranges."""
     merged = []
     for it in sorted(items, key=lambda x: x["bar"]):
         last = merged[-1] if merged else None
@@ -91,7 +84,6 @@ def problem_areas(summary, limit=3):
 
 
 def _session_stats(takes):
-    """Average a session's takes; prefer run-throughs when there are any."""
     pool = [t for t in takes if t["kind"] == "run_through"] or [t for t in takes if t["kind"] == "passage"]
     per_bar_bpm, per_bar_err = {}, {}
     for t in pool:

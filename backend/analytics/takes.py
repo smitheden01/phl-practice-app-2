@@ -1,33 +1,22 @@
-"""
-takes.py -- turn one evaluation API result into a "take summary": what was
-attempted (full run-through or a passage), pitch accuracy over what was
-attempted, tempo, rhythm and per-bar errors.
 
-Why "what was attempted" matters: the model always aligns the recording to the
-WHOLE score. If the student only practised bars 1-2, bars 3-4 come back as
-"missing" -- they weren't missed, they weren't attempted. So we find the
-longest stretch of the score that was actually played and grade that.
-"""
 from __future__ import annotations
 
 from .tempo import analyze_rhythm, analyze_tempo
 
-RUN_THROUGH_COVERAGE = 0.8   # played >= 80% of the score in one stretch -> run-through
-MIN_MATCHED_POSITIONS = 3    # fewer matched positions -> not this piece at all
-GAP_TOLERANCE = 2            # up to 2 missed positions in a row still count as one stretch
-
+RUN_THROUGH_COVERAGE = 0.8  
+MIN_MATCHED_POSITIONS = 3   
+GAP_TOLERANCE = 2           
 
 def beats_per_bar(score_meta: dict | None) -> float:
     ts = (score_meta or {}).get("time_signature", "4/4")
     try:
         num, den = (int(x) for x in str(ts).split("/"))
-        return num * 4 / den  # in quarter-note beats
+        return num * 4 / den  
     except ValueError:
         return 4.0
 
 
 def classify(events, bpb):
-    """Find the longest contiguous stretch of score positions that was played."""
     positions: dict[float, bool] = {}
     for e in events:
         b = float(e["start_beat"])
@@ -96,7 +85,6 @@ def summarize(result: dict, score_meta: dict | None) -> dict:
         if e["status"] in ("wrong", "missing"):
             be[e["status"]] += 1
 
-    # extra notes: the model says which score note each one came after
     bar_of_note = {e["note_id"]: e["bar"] for e in window}
     for x in result.get("extras", []):
         bar = bar_of_note.get(x.get("after_note"))
@@ -114,18 +102,18 @@ def summarize(result: dict, score_meta: dict | None) -> dict:
         "bar": e["bar"],
         "start_beat": e["start_beat"],
         "beats": e.get("beats"),
-        "status": e["status"],                     # ok | wrong | missing
-        "expected": e.get("expected", []),         # MIDI numbers
+        "status": e["status"],                   
+        "expected": e.get("expected", []),        
         "observed": e.get("observed", []),
         "start_seconds": e.get("start_seconds"),
-        "timing": timing_by_note.get(e["note_id"], {}).get("timing"),   # on_time | early | late | None
+        "timing": timing_by_note.get(e["note_id"], {}).get("timing"),  
         "offset_ms": timing_by_note.get(e["note_id"], {}).get("offset_ms"),
         "flags": e.get("flags", []),
         "attempted": e["note_id"] in in_window,
     } for e in events]
 
     return {
-        "kind": attempt["kind"],                   # run_through | passage | unmatched
+        "kind": attempt["kind"],                 
         "attempt": attempt,
         "total_bars": total_bars,
         "beats_per_bar": bpb,
@@ -137,7 +125,6 @@ def summarize(result: dict, score_meta: dict | None) -> dict:
             "missing": missing,
             "wrong_pct": round(100 * wrong / n, 1) if n else None,
             "missed_pct": round(100 * missing / n, 1) if n else None,
-            # the API does not say where extra notes were, so this is per take
             "extra": result.get("pitch", {}).get("insertions", 0),
         },
         "tempo": tempo,

@@ -1,18 +1,3 @@
-"""
-eval_client.py -- talks to the evaluation model (the other team's stft_hmm_v3,
-run with `python ui/server.py --port 8001` from their repo, branch shreema-hmm).
-This file is the only place that knows their server's address and format.
-
-Their server grades in two steps:
-    POST /api/audio?filename=F   body = the recording   -> {audio_id}
-    POST /api/grade              {audio_id, score}      -> per-note results
-where `score` is a piece: either one of theirs (GET /api/piece?name=X) or one
-of ours from backend/scores/*.toml (same format, e.g. the 12-bar Ode to Joy).
-
-evaluate() turns their answer into the shape the rest of this backend uses:
-one event per score note with status ok / wrong / missing, its beat, and when
-it was played.
-"""
 from __future__ import annotations
 
 import json
@@ -61,7 +46,6 @@ def health() -> dict:
         return {"status": "unreachable", "detail": str(exc), "url": EVAL_API_URL}
 
 
-# ---------- pieces ----------
 
 def _meta(score: dict, source: str) -> dict:
     """What the rest of the app needs to know about a piece."""
@@ -72,7 +56,7 @@ def _meta(score: dict, source: str) -> dict:
         "time_signature": f"{num}/{den}",
         "reference_bpm": score.get("bpm"),
         "two_hands": len(score.get("hands", {})) > 1,
-        "source": source,   # "ours" (backend/scores) or "theirs" (built into the model)
+        "source": source,  
     }
 
 
@@ -115,8 +99,6 @@ def get_score(score_id: str) -> dict | None:
     return _meta(s, "ours" if score_id in _our_scores() else "theirs") if s else None
 
 
-# ---------- grading ----------
-
 NOTE_RE = re.compile(r"^([A-Ga-g])([#b]*)(-?\d+)$")
 STEPS = {"C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11}
 
@@ -130,7 +112,6 @@ def _midi(name: str | None):
 
 
 def evaluate(wav_path: str, score_id: str) -> dict:
-    """Grade one WAV take against a piece. Returns {events, pitch, reference_bpm, ...}."""
     score = _all_scores().get(score_id)
     if score is None:
         raise EvalError(f"Unknown score_id '{score_id}'.", 400, "UNKNOWN_SCORE")
@@ -142,7 +123,7 @@ def evaluate(wav_path: str, score_id: str) -> dict:
 
     bpb = float(res["piece"].get("beats_per_measure") or score["time_signature"][0])
     pickup = float(res["piece"].get("pickup_beats") or 0.0)
-    shift = (bpb - pickup) if pickup else 0.0   # a pickup becomes the end of bar 1
+    shift = (bpb - pickup) if pickup else 0.0  
 
     events = []
     for n in res["notes"]:
